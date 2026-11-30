@@ -59,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Painel.ligar();
   Ficha.ligar();
   Backup.ligar();
+  Nuvem.ligar();
 
   $('.tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (!b) return;

@@ -66,7 +66,8 @@
 </svg>
   </div>
   <div class="plate">CHEMAQ<small><span id="nomeNavio">Departamento de Máquinas</span></small></div>
-  <div class="topoDir"><button class="btn rapido" id="btnSondTopo" title="Colar a mensagem de sondagem do WhatsApp">+ Sondagem</button>
+  <div class="topoDir"><button type="button" class="selo-st chipNuvem hidden" id="chipNuvem" data-ir="config"></button>
+    <button class="btn rapido" id="btnSondTopo" title="Colar a mensagem de sondagem do WhatsApp">+ Sondagem</button>
     <div class="clock" id="relogio" aria-live="off"><b>--:--</b>—</div></div>
 </header>
 
@@ -755,6 +756,40 @@
 
 <!-- ═══════════ CONFIGURAÇÕES ═══════════ -->
 <section id="tab-config" class="hidden">
+  <div class="card" id="cardNuvem">
+    <h2>Nuvem: os mesmos dados em todos os aparelhos</h2>
+    <p class="hint">Com a nuvem ligada, os dados ficam numa conta sua no <b>Supabase</b> e aparecem iguais no computador, no celular e em qualquer navegador onde você entrar. Sem internet tudo continua funcionando neste aparelho, e as mudanças sobem sozinhas quando a conexão voltar. Se dois aparelhos mexerem ao mesmo tempo, o CHEMAQ junta as duas versões.</p>
+    <p class="hint" id="estadoNuvem"></p>
+    <form id="formNuvemCfg" class="hidden">
+      <div class="row">
+        <div><label for="nvUrl">Project URL</label><input type="url" id="nvUrl" name="url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" required></div>
+        <div><label for="nvKey">Chave pública (anon / publishable)</label><input type="text" id="nvKey" name="anonKey" placeholder="eyJhbGciOi... ou sb_publishable_..." autocomplete="off" required></div>
+      </div>
+      <div class="acoes"><button class="btn">Ligar a nuvem</button></div>
+      <p class="hint">Nunca cole aqui a chave <b>service_role</b> / secret. O passo a passo está em <span class="mono">referencias/supabase-passo-a-passo.md</span>.</p>
+    </form>
+    <form id="formNuvemLogin" class="hidden">
+      <div class="row">
+        <div><label for="nvEmail">E-mail</label><input type="email" id="nvEmail" name="email" autocomplete="username"></div>
+        <div><label for="nvSenha">Senha</label><input type="password" id="nvSenha" name="senha" autocomplete="current-password"></div>
+      </div>
+      <div class="acoes">
+        <button class="btn">Entrar</button>
+        <button type="button" class="btn ghost" id="btnNuvemLink">Receber link de entrada por e-mail</button>
+        <button type="button" class="btn ghost" id="btnNuvemCriar">Criar conta (primeira vez)</button>
+      </div>
+      <p class="hint">No primeiro login, os dados que já estão neste navegador sobem para a nuvem. Se a nuvem já tiver dados, o CHEMAQ pergunta se junta os dois.</p>
+    </form>
+    <div id="nuvemLogado" class="hidden">
+      <div class="acoes">
+        <button class="btn" id="btnNuvemSync">Sincronizar agora</button>
+        <button class="btn ghost" id="btnNuvemCopias">Cópias diárias na nuvem</button>
+        <button class="btn ghost" id="btnNuvemSair">Sair</button>
+      </div>
+      <div id="copiasNuvem"></div>
+    </div>
+    <div class="acoes"><button type="button" class="mini hidden" id="nuvemTrocarProjeto">Trocar o projeto Supabase</button></div>
+  </div>
   <div class="card">
     <h2>Identificação do navio</h2>
     <form id="formNavio" class="row">
@@ -810,12 +845,12 @@
   </div>
   <div class="card">
     <h2>Instalar no celular</h2>
-    <p class="hint">O CHEMAQ pode ficar na tela inicial do celular como um aplicativo, com o atalho “Colar sondagem”. No <b>Android</b> (Chrome): menu ⋮ › Instalar app. No <b>iPhone</b> (Safari): botão Compartilhar › Adicionar à Tela de Início. Os dados do celular são separados dos do computador: use Restaurar backup para levar os dados.</p>
+    <p class="hint">O CHEMAQ pode ficar na tela inicial do celular como um aplicativo, com o atalho “Colar sondagem”. No <b>Android</b> (Chrome): menu ⋮ › Instalar app. No <b>iPhone</b> (Safari): botão Compartilhar › Adicionar à Tela de Início. Com a nuvem ligada (primeiro cartão desta aba), entre com o mesmo e-mail no aplicativo instalado e os dados aparecem lá. No iPhone, o aplicativo da tela de início tem login próprio: entre com e-mail e senha dentro dele.</p>
     <div class="acoes"><button class="btn hidden" id="btnInstalar">Instalar o CHEMAQ</button></div>
   </div>
   <div class="card">
     <h2>Backup</h2>
-    <p class="hint">Os dados ficam guardados <b>neste navegador</b>. No Chrome ou no Edge do computador, o CHEMAQ grava o backup sozinho numa pasta escolhida uma vez. Escolha a pasta do <b>Google Drive para computador</b> (por exemplo, Meu Drive › CHEMAQ) e o arquivo vai para o Drive sem mais nada. A cada mudança ele regrava <span class="mono">chemaq-backup.json</span> e guarda uma cópia por dia em <span class="mono">diarios/</span>.</p>
+    <p class="hint">Os dados ficam guardados <b>neste navegador</b> (e na nuvem, se ela estiver ligada). No Chrome ou no Edge do computador, o CHEMAQ grava o backup sozinho numa pasta escolhida uma vez. Escolha a pasta do <b>Google Drive para computador</b> (por exemplo, Meu Drive › CHEMAQ) e o arquivo vai para o Drive sem mais nada. A cada mudança ele regrava <span class="mono">chemaq-backup.json</span> e guarda uma cópia por dia em <span class="mono">diarios/</span>.</p>
     <p class="hint" id="estadoBackup"></p>
     <p class="hint hidden" id="semPastaBackup">Este navegador não grava em pasta: baixe o backup e guarde no Drive. O Painel avisa quando passar de 7 dias sem backup.</p>
     <div class="acoes">
@@ -827,7 +862,7 @@
       <button class="btn ghost perigo" id="btnApagar">Apagar todos os dados</button>
     </div>
     <p class="hint" id="infoBackup"></p>
-    <p class="hint">Para usar em outro computador ou no celular, abra o site lá e use <b>Restaurar backup</b> com o arquivo <span class="mono">chemaq-backup.json</span> do Drive.</p>
+    <p class="hint">Sem a nuvem, para usar em outro computador ou no celular, abra o site lá e use <b>Restaurar backup</b> com o arquivo <span class="mono">chemaq-backup.json</span> do Drive.</p>
   </div>
   <div class="card">
     <h2>Pacotes de serviço para o repositório</h2>
@@ -1066,6 +1101,8 @@
 <script src="js/util.js"></script>
 <script src="js/store.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/nuvem-config.js"></script>
+<script src="js/nuvem.js"></script>
 <script src="js/manutencao.js"></script>
 <script src="js/sondagem.js"></script>
 <script src="js/distancias.js"></script>

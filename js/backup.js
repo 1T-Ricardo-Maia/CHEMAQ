@@ -149,7 +149,7 @@ const Backup = {
     } else if (this.estado === 'erro') {
       msg = 'O backup automático falhou: ' + esc(this.erro) + '.';
       botoes = '<button class="btn" data-backup="reativar">Tentar de novo</button><button class="btn ghost" data-backup="pasta">Escolher outra pasta</button>';
-    } else if (this.estado !== 'ativo' && this.temDados() && (dias == null || dias >= this.DIAS_AVISO)) {
+    } else if (this.estado !== 'ativo' && this.temDados() && !(typeof Nuvem !== 'undefined' && Nuvem.logado()) && (dias == null || dias >= this.DIAS_AVISO)) {
       msg = dias == null ? 'Os dados estão só neste navegador e <b>nunca foram salvos em backup</b>.' :
         'O último backup foi há <b>' + dias + ' dias</b>. Os dados estão só neste navegador.';
       botoes = '<button class="btn" data-backup="baixar">Baixar backup agora</button>' +
