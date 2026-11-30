@@ -1,10 +1,9 @@
 /* Armazenamento dos dados do CHEMAQ.
  *
- * Nesta primeira versão tudo fica no próprio navegador (localStorage). O
- * backup (js/backup.js) grava sozinho numa pasta escolhida (pode ser a do
- * Google Drive) ou é baixado pela aba Configurações. Toda leitura e
- * gravação passa por este arquivo, então trocar por um banco na nuvem
- * (Supabase, como o SIGAB usa) mexe só aqui. */
+ * Os dados ficam no próprio navegador (localStorage), o que deixa o site
+ * funcionando sem internet. Com a nuvem ligada (js/nuvem.js, Supabase), cada
+ * gravação também sobe para a conta do usuário e aparece nos outros
+ * aparelhos. O backup (js/backup.js) grava numa pasta ou é baixado. */
 'use strict';
 
 const CHAVE_DB = 'chemaq.dados.v1';
@@ -44,14 +43,19 @@ const DB = {
     return this.dados;
   },
 
-  /* silencioso: grava sem redesenhar as telas (usado enquanto a pessoa digita). */
-  salvar(silencioso) {
+  gravarLocal() {
     try {
       localStorage.setItem(CHAVE_DB, JSON.stringify(this.dados));
     } catch (e) {
       toast('Não foi possível gravar no navegador. Faça um backup agora.', true);
     }
+  },
+
+  /* silencioso: grava sem redesenhar as telas (usado enquanto a pessoa digita). */
+  salvar(silencioso) {
+    this.gravarLocal();
     if (typeof Backup !== 'undefined') Backup.mudou();
+    if (typeof Nuvem !== 'undefined') Nuvem.mudou();
     if (!silencioso) document.dispatchEvent(new CustomEvent('chemaq:mudou'));
   },
 
