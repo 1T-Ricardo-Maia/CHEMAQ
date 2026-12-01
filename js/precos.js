@@ -259,7 +259,7 @@ const Precos = {
         (f.desc && f.objeto ? '<div class="sub" title="' + esc(f.desc) + '">' + esc(cortar(f.desc, 120)) + '</div>' : '') +
         (motivo ? '<div class="sub alerta">' + (usar ? 'Marcado à mão apesar de: ' : 'Fora: ') + esc(motivo) + '</div>' : '') + '</td>' +
         '<td>' + esc(f.orgao) + '<div class="sub">' + esc(f.uf) + ' · ' + dataBr(f.data) + (f.fornecedor ? ' · ' + esc(cortar(f.fornecedor, 40)) : '') + '</div></td>' +
-        '<td class="botoes"><span class="sub">' + (f.origem === 'pncp' ? 'PNCP' + (f.estimado ? ' (estimado)' : '') : f.origem === 'manual' ? 'manual' : 'Compras.gov') + '</span>' +
+        '<td class="botoes"><span class="sub">' + (f.origem === 'pncp' ? 'PNCP' + (f.estimado ? ' (estimado)' : '') : f.origem === 'manual' ? 'manual' : f.origem === 'site' ? 'site' : 'Compras.gov') + '</span>' +
         (f.link ? '<a class="mini" href="' + esc(f.link) + '" target="_blank" rel="noopener">Ver</a>' : '') +
         '<button class="mini del" data-pptira="' + i + '">Tirar</button></td></tr>';
     }).join('');
@@ -397,7 +397,7 @@ const Precos = {
   mapa() {
     const P = this.P, a = this.analisar(), usadas = a.linhas.filter(l => l.usar);
     const cab = ['Fonte', 'Órgão (UASG)', 'UF', 'Data', 'Objeto', 'Qtd', 'Un', 'Preço unitário (R$)'];
-    const linhas = usadas.map(({ f }) => [f.origem === 'pncp' ? 'PNCP' : 'Compras.gov.br (pesquisa de preços)', f.orgao, f.uf, dataBr(f.data),
+    const linhas = usadas.map(({ f }) => [f.origem === 'pncp' ? 'PNCP' : f.origem === 'site' ? 'Sítio eletrônico (' + (f.link || f.orgao) + ', acesso em ' + dataBr(f.data) + (f.hora ? ' ' + f.hora : '') + ')' : f.origem === 'manual' ? 'Pesquisa direta' : 'Compras.gov.br (pesquisa de preços)', f.orgao, f.uf, dataBr(f.data),
       cortar((f.objeto || f.desc).replace(/\s+/g, ' '), 200), fmt(f.qtd, f.qtd % 1 ? 2 : 0), f.un, moeda(f.preco)]);
     const fora = a.linhas.filter(l => !l.usar && l.motivo).length;
     const txt = ['Pesquisa de preços: ' + (P.desc || ''), (P.tipo === 'M' ? 'CATMAT' : 'CATSER') + ' ' + (P.codigo || '—') + ' ' + (P.codDesc || ''),

@@ -1,0 +1,30 @@
+{
+  "fonte": "Catálogos de peças dos fabricantes, transcritos tabela por tabela conforme a Divisão de Máquinas manda. Cada item: [posição, nº de peça, denominação, denominação em inglês, quantidade por motor, unidade, observação].",
+  "tabelas": [
+    {
+      "id": "mtu-1199112200-10-02",
+      "fabricante": "MTU",
+      "equipamento": "MTU 6R 199 TB60 (MCP)",
+      "teste": "MTU|6R ?199",
+      "catalogo": "1199112200",
+      "edicao": "03/2012",
+      "tabela": "10 02",
+      "pagina": "38",
+      "titulo": "Admissão de ar / escapamento de gases (mufla)",
+      "itens": [
+        ["01", "4441400010", "Mufla", "Exhaust manifold housing", 1, "EA", ""],
+        ["03", "007604012103", "Bujão", "Plug", 4, "", "M12x1,5 DIN 7604"],
+        ["04", "007603012110", "Arruela de vedação", "Sealing washer", 4, "", "A12x17 DIN 7603 Cu"],
+        ["05", "007604014107", "Bujão", "Plug", 4, "", "M14x1,5 DIN 7604"],
+        ["06", "007603014106", "Arruela de vedação", "Sealing washer", 4, "", "A14x20 DIN 7603 Cu"],
+        ["07", "5061420353", "Conexão de aço", "Connector", 1, "", ""],
+        ["08", "4241420011", "União", "Connector", 1, "", ""],
+        ["09", "0179971748", "O'ring", "O'ring", 2, "", "52 x 5"],
+        ["10", "4440140051", "Tampa", "Cover", 1, "", ""],
+        ["11", "000912012115", "Parafuso", "Screw", 3, "", "Allen M12x35 DIN 912"],
+        ["12", "200433013000", "Arruela", "Spring washer", 3, "", "A13 DIN 433 140HV DBL8451.11"],
+        ["13", "0199022", "Junta", "Gasket", 6, "", ""]
+      ]
+    }
+  ]
+}

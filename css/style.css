@@ -389,3 +389,20 @@ a.mini{display:inline-block;text-decoration:none;margin-left:4px}
 ol.passos{margin:6px 0 8px;padding-left:20px}
 #ppCabe details{margin-top:8px}
 #ppCabe summary{cursor:pointer;color:var(--dest)}
+
+/* ---- sobressalentes e cotações ---- */
+.atalhos{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.atalhos a.mini{text-decoration:none;padding:7px 10px}
+.atalhos a.mini.loja{text-transform:none;letter-spacing:0;font-family:var(--mono)}
+.sobColar{margin-top:6px;align-items:flex-end}
+.sobEquips{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:8px;background:var(--campo)}
+.sobEquips label{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap}
+.sobEquips input{width:auto}
+.sobCots .cot{margin:0 0 4px;line-height:1.35}
+.sobCots .cot.apagado{opacity:.5}
+.sobCots .cot .mini{padding:1px 6px;margin-left:2px}
+.sobCots a{color:var(--dest)}
+.sobCatItens{max-height:300px;overflow:auto;margin:6px 0 10px}
+.sobCatItens input{width:auto}
+#dlgSobCat details{margin-top:10px}
+#dlgSobCat summary{cursor:pointer;color:var(--muted);font-size:13px}
