@@ -127,9 +127,9 @@ const Manut = {
       .sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.numero || '').localeCompare(a.numero || ''));
     $('#nOs').textContent = DB.dados.os.filter(o => o.status === 'Aberta').length + ' abertas';
     $('#tabOs tbody').innerHTML = lista.map(o =>
-      '<tr><td class="mono">' + esc(o.numero) + '</td><td>' + dataBr(o.data) + '</td>' +
+      '<tr><td class="mono">' + ganchoOs(o) + '</td><td>' + dataBr(o.data) + '</td>' +
       '<td>' + linkEquip(o.equipId) + '</td><td>' + esc(o.tipo) + '</td>' +
-      '<td>' + esc(o.descricao) + (o.rotinaId && DB.rotina(o.rotinaId) ? '<div class="sub">Plano: ' + esc(DB.rotina(o.rotinaId).descricao) + '</div>' : '') + '</td>' +
+      '<td>' + esc(o.descricao) + (o.rotinaId && DB.rotina(o.rotinaId) ? '<div class="sub">Plano: ' + gancho('rot', o.rotinaId, esc(DB.rotina(o.rotinaId).descricao)) + '</div>' : '') + ligadosOs(o) + '</td>' +
       '<td>' + (o.status === 'Aberta' ? '<span class="selo-st st-avencer">Aberta</span>' : '<span class="selo-st st-emdia">Concluída</span>' +
         '<div class="sub">' + dataBr(o.dataConclusao) + '</div>') + '</td>' +
       '<td class="botoes">' + (o.status === 'Aberta' ? '<button class="mini ok" data-concluir="' + o.id + '">Concluir</button>' : '') +
@@ -223,6 +223,7 @@ const Manut = {
       '<td class="num">' + (e.horimetro !== '' && e.horimetro != null ? fmt(num(e.horimetro)) + ' h' : '—') + '</td>' +
       '<td class="botoes"><button class="mini ok" data-hor="' + e.id + '">Horímetro</button>' +
       '<button class="mini" data-ficha="' + e.id + '">Ficha</button>' +
+      '<button class="mini" data-gancho="mapa:' + e.id + '" title="Ver tudo o que está ligado a este equipamento num mapa mental">Mapa</button>' +
       '<button class="mini" data-edeq="' + e.id + '">Editar</button>' +
       '<button class="mini del" data-deleq="' + e.id + '">Excluir</button></td></tr>').join('');
     $('#vazioEquip').classList.toggle('hidden', eqs.length > 0);
@@ -286,13 +287,13 @@ const Manut = {
   },
   itemHist({ k, o }) {
     if (k === 'os') return '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') +
-      ' · OS ' + esc(o.numero) + ' · ' + esc(o.tipo) + '</div>' +
+      ' · ' + ganchoOs(o) + ' · ' + esc(o.tipo) + '</div>' +
       '<div class="oque">' + linkEquip(o.equipId) + ' — ' + esc(o.descricao) + '</div>' +
       '<div class="det">' + esc([o.executado, o.pecas ? 'Peças: ' + o.pecas : '', o.executante ? 'Executante: ' + o.executante : '']
-        .filter(Boolean).join('\n')) + '</div></li>';
+        .filter(Boolean).join('\n')) + '</div>' + ligadosOs(o) + '</li>';
     const res = o.status === 'Resolvida';
     return '<li class="oco' + (res ? ' res' : '') + '"><div class="quando">' + dataBr(o.data) + (o.hora ? ' ' + esc(o.hora) : '') +
-      ' · Ocorrência ' + esc(o.numero) + ' · ' + esc(o.tipo) + ' ' + seloOco(o) + (res && o.dataSolucao ? ' <span class="sub">em ' + dataBr(o.dataSolucao) + '</span>' : '') +
+      ' · ' + ganchoOco(o) + ' · ' + esc(o.tipo) + ' ' + seloOco(o) + (res && o.dataSolucao ? ' <span class="sub">em ' + dataBr(o.dataSolucao) + '</span>' : '') +
       (!res && seloCondicao(o.condicao) ? ' ' + seloCondicao(o.condicao) : '') + '</div>' +
       '<div class="oque">' + ocoEquipTxt(o) + ' — ' + esc(o.descricao) + '</div>' +
       (o.providencias || o.responsavel ? '<div class="det">' + esc([o.providencias, o.responsavel ? 'Responsável: ' + o.responsavel : ''].filter(Boolean).join('\n')) + '</div>' : '') +

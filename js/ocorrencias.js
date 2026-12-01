@@ -60,14 +60,14 @@ const Ocor = {
       : 'Nenhuma ocorrência aberta.';
     $('#tabOco tbody').innerHTML = l.map(o => {
       const os = o.osId && DB.dados.os.find(x => x.id === o.osId);
-      return '<tr><td class="mono nowrap">' + esc(o.numero) + '<div class="sub">' + dataBr(o.data) + (o.hora ? ' ' + esc(o.hora) : '') + '</div></td>' +
+      return '<tr><td class="mono nowrap">' + gancho('oco', o.id, esc(o.numero), 'Abrir a ocorrência') + '<div class="sub">' + dataBr(o.data) + (o.hora ? ' ' + esc(o.hora) : '') + '</div></td>' +
         '<td>' + ocoEquipTxt(o) + (seloCondicao(o.condicao) ? '<div>' + seloCondicao(o.condicao) + '</div>' : '') + '</td>' +
         '<td>' + esc(o.tipo) + '</td>' +
         '<td class="ocoTxt">' + esc(o.descricao) +
           (o.providencias ? '<div class="det">' + esc(o.providencias) + '</div>' : '') +
           (o.responsavel ? '<div class="sub">Responsável: ' + esc(o.responsavel) + '</div>' : '') + '</td>' +
         '<td>' + seloOco(o) + (o.status === 'Resolvida' && o.dataSolucao ? '<div class="sub">' + dataBr(o.dataSolucao) + '</div>' : '') +
-          (os ? '<div class="sub">OS ' + esc(os.numero) + ' · ' + esc(os.status) + '</div>' : '') + '</td>' +
+          (os ? '<div class="sub">' + ganchoOs(os) + ' · ' + esc(os.status) + '</div>' : '') + '</td>' +
         '<td class="botoes">' + (o.status !== 'Resolvida'
           ? '<button class="mini ok" data-oc="resolver" data-id="' + o.id + '">Resolver</button>' +
             '<button class="mini" data-oc="andamento" data-id="' + o.id + '" title="Anotar uma providência com a data de hoje">Providência</button>' +

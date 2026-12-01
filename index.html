@@ -74,6 +74,7 @@
 
 <nav class="tabs" role="tablist" aria-label="Módulos">
   <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
+  <button role="tab" data-tab="mapa" aria-selected="false">Mapa</button>
   <button role="tab" data-tab="manutencao" aria-selected="false">Manutenção</button>
   <button role="tab" data-tab="ocorrencias" aria-selected="false">Ocorrências</button>
   <button role="tab" data-tab="combustivel" aria-selected="false">Combustível</button>
@@ -103,6 +104,38 @@
     <div class="card"><h2>Ordens de serviço abertas <span class="n" id="nPainelOs">0</span></h2><div id="painelOs" class="scroller"></div></div>
     <div class="card"><h2>Ocorrências abertas <span class="n" id="nPainelOco">0</span></h2><div id="painelOco" class="scroller"></div></div>
     <div class="card"><h2>Horímetros</h2><div id="painelHor" class="scroller"></div></div>
+  </div>
+</section>
+
+<!-- ═══════════ MAPA ═══════════ -->
+<section id="tab-mapa" class="hidden">
+  <div class="card mm-card">
+    <div class="cab"><h2>Mapa mental</h2>
+      <div class="chips" id="mmVistas" role="group" aria-label="Vista do mapa">
+        <button class="chip" data-mmvista="navio" aria-pressed="true">Navio</button>
+        <button class="chip" data-mmvista="equip" aria-pressed="false">Equipamento</button>
+        <button class="chip" data-mmvista="ligacoes" aria-pressed="false">Como tudo se liga</button>
+      </div></div>
+    <div class="filtros mm-barra">
+      <div class="mm-eqsel hidden"><select id="mmEquip" aria-label="Equipamento do mapa"></select></div>
+      <input type="text" id="mmBusca" placeholder="Procurar no mapa (OS, peça, rotina…)" aria-label="Procurar no mapa">
+      <div class="mm-zoom" role="group" aria-label="Zoom e ramos">
+        <button class="mini" data-mmzoom="menos" aria-label="Diminuir">−</button>
+        <button class="mini" data-mmzoom="ajustar">Ajustar</button>
+        <button class="mini" data-mmzoom="mais" aria-label="Aumentar">+</button>
+        <button class="mini" data-mmzoom="abrir">Abrir tudo</button>
+        <button class="mini" data-mmzoom="fechar">Fechar tudo</button>
+      </div>
+    </div>
+    <p class="hint" id="mmCaminho"></p>
+    <div class="mm-tela" id="mmTela"></div>
+    <div class="mm-legenda" aria-hidden="true">
+      <span><i class="mm-l alerta"></i>vencida, inoperante ou atrasada</span>
+      <span><i class="mm-l aviso"></i>pendente</span>
+      <span><i class="mm-l ok"></i>em dia</span>
+      <span><i class="mm-l gch">↗</i>gancho: leva ao item</span>
+      <span><i class="mm-l ref"></i>ligação com outro ramo</span>
+    </div>
   </div>
 </section>
 
@@ -1301,6 +1334,7 @@
 <script src="js/servicos.js"></script>
 <script src="js/painel.js"></script>
 <script src="js/ficha.js"></script>
+<script src="js/mapa.js"></script>
 <script src="js/config.js"></script>
 <script src="js/navio.js"></script>
 <script src="js/exemplo.js"></script>

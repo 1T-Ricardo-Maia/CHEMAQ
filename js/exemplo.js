@@ -33,10 +33,11 @@ function carregarExemplo() {
   rot(mcpBE, 'Substituição dos anodos de sacrifício do trocador de calor', 'dias', 180, '', null);
 
   const os = (e, tipo, descricao, data, status, extra) => {
-    d.os.push(Object.assign({ id: novoId('os'), numero: DB.proximoNumeroOs(), equipId: e.id, rotinaId: '', tipo, descricao, data, status,
-      dataConclusao: '', horimetro: '', executante: '', executado: '', pecas: '' }, extra || {}));
+    const o = Object.assign({ id: novoId('os'), numero: DB.proximoNumeroOs(), equipId: e.id, rotinaId: '', tipo, descricao, data, status,
+      dataConclusao: '', horimetro: '', executante: '', executado: '', pecas: '' }, extra || {});
+    d.os.push(o); return o;
   };
-  os(mcpBE, 'Corretiva', 'Vazamento na rede de óleo do turbocompressor e degradação da bomba de água bruta', somaDias(hoje, -15), 'Aberta');
+  const osBE = os(mcpBE, 'Corretiva', 'Vazamento na rede de óleo do turbocompressor e degradação da bomba de água bruta', somaDias(hoje, -15), 'Aberta');
   os(mca2, 'Corretiva', 'Vazamento na junta da tampa de válvulas', somaDias(hoje, -60), 'Concluída', {
     dataConclusao: somaDias(hoje, -58), horimetro: '8790', executante: 'Divisão de Máquinas', executado: 'Substituída a junta da tampa de válvulas e reapertado no torque do manual.',
     pecas: '1 junta da tampa de válvulas' });
@@ -71,8 +72,9 @@ function carregarExemplo() {
   });
   if (!d.navio.nome) d.navio.nome = 'AvHoFlu Rio Tocantins';
 
+  const dispId = novoId('disp');
   (d.dispensas = d.dispensas || []).push({
-    id: novoId('disp'), equipId: mcpBE.id, tipoObjeto: 'Serviço não continuado',
+    id: dispId, equipId: mcpBE.id, osId: osBE.id, tipoObjeto: 'Serviço não continuado',
     servicoTitulo: 'revisão dos sistemas de lubrificação e de arrefecimento',
     alvo: 'o motor de combustão principal de boreste (MCP BE)',
     identificacao: 'motor diesel marítimo MTU 6R 199 TB60, de 294 kW (400 CV) a 1.850 rpm',
@@ -88,5 +90,11 @@ function carregarExemplo() {
     valor: '50411,88', prioridade: 'ALTA', mes: 'DEZEMBRO', parCodigo: '0054/2026', parData: '2026-11-16',
     prazo: '60', vigencia: '4', garantia: '180', textos: {}, criado: new Date().toISOString(), atualizado: new Date().toISOString()
   });
+  /* A cadeia completa para o mapa: OS → dispensa → SOLEMP, e uma peça cotada para o MCP BE. */
+  obt().solemps.push({ id: novoId('sol'), numero: '0187/2026', etapa: 'encaminhada', tipo: 'servico', dispensaId: dispId,
+    dispensaTxt: 'Dispensa (s/nº) · 63387.000262/2026-44', fornecedor: '', itens: [{ desc: 'Revisão dos sistemas de lubrificação e de arrefecimento do MCP BE', qtd: 1, valor: 50411.88 }],
+    criado: new Date().toISOString(), ent: { sit: '', contatos: [] } });
+  (d.sobressalentes = d.sobressalentes || []).push({ id: novoId('sob'), nome: 'Rotor (impelidor) da bomba de água bruta', pn: '', un: 'UN',
+    equipIds: [mcpBE.id, bab.id], cotacoes: [], criado: new Date().toISOString() });
   DB.salvar();
 }
