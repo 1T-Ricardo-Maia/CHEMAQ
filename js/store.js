@@ -19,6 +19,7 @@ function bancoVazio() {
     equipamentos: [],
     rotinas: [],
     os: [],
+    ocorrencias: [],
     combustivel: [],
     combConfig: { robInicial: null, robInicialData: '', capacidade: null },
     trechos: [],
@@ -29,7 +30,8 @@ function bancoVazio() {
       local: 'a bordo do navio', respPosto: '', respNome: '', respTel: '', respMat: '', respEmail: '',
       ordPosto: '', ordNome: '', ordFuncao: 'Ordenador de Despesas', uge: '', orgPar: ''
     },
-    seqOs: 0
+    seqOs: 0,
+    seqOco: 0
   };
 }
 

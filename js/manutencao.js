@@ -178,6 +178,7 @@ const Manut = {
     if (id) { reg = DB.dados.os.find(x => x.id === id); Object.assign(reg, o); }
     else { reg = Object.assign({ id: novoId('os'), numero: DB.proximoNumeroOs() }, o); DB.dados.os.push(reg); }
     if (reg.status === 'Concluída') this.aplicarConclusao(reg);
+    if (reg.ocorrenciaId && typeof Ocor !== 'undefined') Ocor.daOs(reg);
     DB.salvar();
     toast('OS ' + reg.numero + ' salva.');
   },
@@ -264,30 +265,51 @@ const Manut = {
     toast('Horímetro atualizado.');
   },
 
-  /* ═══════════ Histórico ═══════════ */
+  /* ═══════════ Histórico ═══════════
+   * Junta as OS concluídas e as ocorrências (abertas e resolvidas) numa linha do tempo só. */
+  fHistTipo: '',
   historicoFiltrado() {
     const fEq = $('#fHistEquip').value;
     const busca = $('#fHistBusca').value.trim().toLowerCase();
-    return DB.dados.os.filter(o => o.status === 'Concluída' && (!fEq || o.equipId === fEq) &&
-      (!busca || [o.descricao, o.executado, o.pecas, o.executante].join(' ').toLowerCase().includes(busca)))
-      .sort((a, b) => (b.dataConclusao || '').localeCompare(a.dataConclusao || ''));
+    const itens = [];
+    if (this.fHistTipo !== 'oco') DB.dados.os.forEach(o => {
+      if (o.status !== 'Concluída' || (fEq && o.equipId !== fEq)) return;
+      if (busca && ![o.numero, o.descricao, o.executado, o.pecas, o.executante].join(' ').toLowerCase().includes(busca)) return;
+      itens.push({ k: 'os', quando: o.dataConclusao || o.data || '', o });
+    });
+    if (this.fHistTipo !== 'os') (DB.dados.ocorrencias || []).forEach(o => {
+      if (fEq && o.equipId !== fEq) return;
+      if (busca && !Ocor.texto(o).includes(busca)) return;
+      itens.push({ k: 'oco', quando: (o.data || '') + (o.hora ? 'T' + o.hora : ''), o });
+    });
+    return itens.sort((a, b) => b.quando.localeCompare(a.quando));
+  },
+  itemHist({ k, o }) {
+    if (k === 'os') return '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') +
+      ' · OS ' + esc(o.numero) + ' · ' + esc(o.tipo) + '</div>' +
+      '<div class="oque">' + linkEquip(o.equipId) + ' — ' + esc(o.descricao) + '</div>' +
+      '<div class="det">' + esc([o.executado, o.pecas ? 'Peças: ' + o.pecas : '', o.executante ? 'Executante: ' + o.executante : '']
+        .filter(Boolean).join('\n')) + '</div></li>';
+    const res = o.status === 'Resolvida';
+    return '<li class="oco' + (res ? ' res' : '') + '"><div class="quando">' + dataBr(o.data) + (o.hora ? ' ' + esc(o.hora) : '') +
+      ' · Ocorrência ' + esc(o.numero) + ' · ' + esc(o.tipo) + ' ' + seloOco(o) + (res && o.dataSolucao ? ' <span class="sub">em ' + dataBr(o.dataSolucao) + '</span>' : '') +
+      (!res && seloCondicao(o.condicao) ? ' ' + seloCondicao(o.condicao) : '') + '</div>' +
+      '<div class="oque">' + ocoEquipTxt(o) + ' — ' + esc(o.descricao) + '</div>' +
+      (o.providencias || o.responsavel ? '<div class="det">' + esc([o.providencias, o.responsavel ? 'Responsável: ' + o.responsavel : ''].filter(Boolean).join('\n')) + '</div>' : '') +
+      '</li>';
   },
   renderHist() {
     opcoesEquip($('#fHistEquip'), 'Todos os equipamentos');
     const lista = this.historicoFiltrado();
     $('#nHist').textContent = lista.length;
-    $('#listaHist').innerHTML = lista.map(o =>
-      '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') +
-      ' · OS ' + esc(o.numero) + ' · ' + esc(o.tipo) + '</div>' +
-      '<div class="oque">' + linkEquip(o.equipId) + ' — ' + esc(o.descricao) + '</div>' +
-      '<div class="det">' + esc([o.executado, o.pecas ? 'Peças: ' + o.pecas : '', o.executante ? 'Executante: ' + o.executante : '']
-        .filter(Boolean).join('\n')) + '</div></li>').join('');
+    $('#listaHist').innerHTML = lista.map(x => this.itemHist(x)).join('');
     $('#vazioHist').classList.toggle('hidden', lista.length > 0);
   },
   csvHist() {
-    const linhas = [['OS', 'Equipamento', 'Tipo', 'Abertura', 'Conclusão', 'Horímetro', 'Serviço', 'Executado', 'Peças', 'Executante']];
-    this.historicoFiltrado().forEach(o => linhas.push([o.numero, DB.nomeEquip(o.equipId), o.tipo, dataBr(o.data),
-      dataBr(o.dataConclusao), o.horimetro, o.descricao, o.executado, o.pecas, o.executante]));
+    const linhas = [['Registro', 'Nº', 'Equipamento', 'Tipo', 'Data', 'Conclusão / solução', 'Horímetro', 'Serviço / ocorrência', 'Executado / providências', 'Peças', 'Executante / responsável', 'Status']];
+    this.historicoFiltrado().forEach(({ k, o }) => linhas.push(k === 'os'
+      ? ['OS', o.numero, DB.nomeEquip(o.equipId), o.tipo, dataBr(o.data), dataBr(o.dataConclusao), o.horimetro, o.descricao, o.executado, o.pecas, o.executante, o.status]
+      : ['Ocorrência', o.numero, ocoNomeEquip(o), o.tipo, dataBr(o.data) + (o.hora ? ' ' + o.hora : ''), dataBr(o.dataSolucao), '', o.descricao, o.providencias, '', o.responsavel, o.status]));
     baixarArquivo('historico-manutencao.csv', paraCsv(linhas), 'text/csv;charset=utf-8');
   },
 
@@ -301,6 +323,11 @@ const Manut = {
     $('#fRotEquip').onchange = () => this.renderPlano();
     $('#fHistEquip').onchange = () => this.renderHist();
     $('#fHistBusca').oninput = () => this.renderHist();
+    $('#fHistTipo').onclick = e => {
+      const b = e.target.closest('[data-htipo]'); if (!b) return;
+      $$('[data-htipo]', $('#fHistTipo')).forEach(x => x.setAttribute('aria-pressed', x === b));
+      this.fHistTipo = b.dataset.htipo; this.renderHist();
+    };
     $('#fRotEstado').onclick = e => {
       const b = e.target.closest('[data-estado]'); if (!b) return;
       $$('[data-estado]', $('#fRotEstado')).forEach(x => x.setAttribute('aria-pressed', x === b));

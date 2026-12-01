@@ -41,6 +41,15 @@ function carregarExemplo() {
     dataConclusao: somaDias(hoje, -58), horimetro: '8790', executante: 'Divisão de Máquinas', executado: 'Substituída a junta da tampa de válvulas e reapertado no torque do manual.',
     pecas: '1 junta da tampa de válvulas' });
 
+  d.ocorrencias = d.ocorrencias || [];
+  d.ocorrencias.push(
+    { id: novoId('oc'), numero: Ocor.proximoNumero(), data: somaDias(hoje, -3), hora: '07:40', equipId: mca1.id, tipo: 'Avaria', condicao: 'Operando com restrição',
+      descricao: 'Alarme de alta temperatura da água de arrefecimento com carga acima de 70%.', status: 'Aberta', dataSolucao: '', responsavel: 'Cabo MO',
+      providencias: dataBr(somaDias(hoje, -3)) + ' — limitada a carga do MCA 1 e passado o serviço para o MCA 2.\n' + dataBr(somaDias(hoje, -2)) + ' — verificado nível do tanque de expansão: normal; suspeita de incrustação no trocador.', osId: '' },
+    { id: novoId('oc'), numero: Ocor.proximoNumero(), data: somaDias(hoje, -12), hora: '15:10', equipId: bab.id, tipo: 'Anormalidade', condicao: '',
+      descricao: 'Ruído anormal no mancal da bomba durante a partida.', status: 'Resolvida', dataSolucao: somaDias(hoje, -11), responsavel: 'Sargento MO',
+      providencias: dataBr(somaDias(hoje, -11)) + ' — lubrificado o mancal e corrigido o alinhamento; ruído eliminado.', osId: '' });
+
   if (num(d.combConfig.robInicial) == null) Object.assign(d.combConfig, { robInicial: '18000', robInicialData: somaDias(hoje, -21), capacidade: '24000' });
   for (let i = 20; i >= 1; i--) {
     const viagem = i % 7 < 3;

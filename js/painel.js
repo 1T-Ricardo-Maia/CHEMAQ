@@ -44,6 +44,13 @@ const Painel = {
       '<span class="dir botoes"><button class="mini ok" data-pn="concluir" data-id="' + o.id + '">Concluir</button>' +
       (o.tipo === 'Corretiva' ? '<button class="mini" data-pn="dispOs" data-id="' + o.id + '">Dispensa</button>' : '') + '</span></li>').join('') + '</ul>'
       : '<p class="vazio">Nenhuma OS aberta.</p>';
+    const ocos = Ocor.ordenar(Ocor.abertas());
+    $('#nPainelOco').textContent = ocos.length;
+    $('#painelOco').innerHTML = ocos.length ? '<ul class="lista">' + ocos.map(o =>
+      '<li><span>' + ocoEquipTxt(o) + ' ' + seloCondicao(o.condicao) + '<div class="sub">' + esc(o.numero) + ' · ' + dataBr(o.data) + ' · ' + esc(o.tipo) + ' · ' + esc(o.descricao) + '</div></span>' +
+      '<span class="dir botoes"><button class="mini ok" data-oc="resolver" data-id="' + o.id + '">Resolver</button>' +
+      '<button class="mini" data-oc="andamento" data-id="' + o.id + '">Providência</button></span></li>').join('') + '</ul>'
+      : '<p class="vazio">Nenhuma ocorrência aberta.</p>';
     const comHor = d.equipamentos.filter(e => e.horimetro !== '' && e.horimetro != null || /^(MCP|MCA)/i.test(e.tag || ''))
       .sort((a, b) => (a.tag || a.nome).localeCompare(b.tag || b.nome));
     $('#painelHor').innerHTML = comHor.length ? '<ul class="lista">' + comHor.map(e =>

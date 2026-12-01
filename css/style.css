@@ -151,6 +151,15 @@ legend{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;
 .linhaTempo .quando{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .linhaTempo .oque{font-weight:600;margin:2px 0}
 .linhaTempo .det{font-size:13px;color:var(--ink);white-space:pre-wrap}
+.linhaTempo li.oco::before{background:var(--alert-ink);box-shadow:0 0 8px rgba(240,128,110,.5)}
+.linhaTempo li.oco.res::before{background:var(--warn-ink);box-shadow:0 0 8px rgba(232,180,76,.45)}
+.linhaTempo .quando .selo-st{font-size:10.5px;vertical-align:1px}
+/* ---- ocorrências ---- */
+#tabOco .ocoTxt{min-width:260px}
+#tabOco .det{font-size:12.5px;color:var(--muted);white-space:pre-wrap;margin-top:4px}
+.alerta{color:var(--alert-ink)}
+.btn.rapido .rotC{display:none}
+@media (max-width:560px){ .btn.rapido .rotL{display:none} .btn.rapido .rotC{display:inline} }
 
 /* ---- combustível ---- */
 .motores{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:10px}
