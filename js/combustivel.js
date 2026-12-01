@@ -822,9 +822,12 @@ function linhaPlano(rot, det, val) {
   return '<div class="lp"><span>' + rot + (det ? ' <small>' + det + '</small>' : '') + '</span><span class="num">' + val + '</span></div>';
 }
 
-function kpi(rot, val, un, det, alerta) {
-  return '<div class="kpi' + (alerta ? ' alerta' : '') + '"><div class="rot">' + esc(rot) + '</div><div class="val">' + val +
-    (un ? '<small>' + esc(un) + '</small>' : '') + '</div><div class="det">' + esc(det || '') + '</div></div>';
+/* ir: gancho opcional ("aba:manutencao.os"); com ele o indicador vira botão que leva à lista. */
+function kpi(rot, val, un, det, alerta, ir) {
+  const tag = ir ? 'button' : 'div';
+  return '<' + tag + (ir ? ' type="button" data-gancho="' + esc(ir) + '" title="Abrir ' + esc(rot.toLowerCase()) + '"' : '') +
+    ' class="kpi' + (alerta ? ' alerta' : '') + '"><div class="rot">' + esc(rot) + '</div><div class="val">' + val +
+    (un ? '<small>' + esc(un) + '</small>' : '') + '</div><div class="det">' + esc(det || '') + '</div></' + tag + '>';
 }
 
 /* Retângulo com os cantos de cima arredondados (ponta da barra), base reta. */

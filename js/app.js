@@ -11,6 +11,8 @@ function irPara(aba, sub) {
   }
   try { localStorage.setItem('chemaq.aba', aba + (sub ? ':' + sub : '')); } catch (e) { /* sem memória da aba */ }
   window.scrollTo({ top: 0 });
+  /* O mapa só mede a tela quando está visível: desenha ao abrir a aba. */
+  if (aba === 'mapa' && typeof Mapa !== 'undefined') Mapa.render(true);
 }
 
 /* Janelas de cadastro: Salvar valida e grava; se o gravador devolver false, a janela fica aberta. */
@@ -36,6 +38,7 @@ function renderTudo() {
   Precos.render();
   Sob.render();
   Config.render();
+  Mapa.render();
 }
 
 function relogio() {
@@ -64,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
   Ficha.ligar();
   Backup.ligar();
   Nuvem.ligar();
+  Gancho.ligar();
+  Mapa.ligar();
 
   $('.tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (!b) return;

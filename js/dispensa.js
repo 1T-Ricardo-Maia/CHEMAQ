@@ -392,7 +392,7 @@ const Dispensa = {
     $('#nDisp').textContent = l.length;
     $('#tabDisp tbody').innerHTML = l.map(P =>
       '<tr><td class="mono">' + esc(P.processoNum || '(sem NUP)') + '</td><td>' + esc(maiusc1(P.servicoTitulo || 'Nova dispensa')) +
-      '<div class="sub">' + esc(P.alvo || '') + '</div></td><td class="num">' + (num(P.valor) != null ? 'R$ ' + moeda(num(P.valor)) : '—') + '</td>' +
+      '<div class="sub">' + esc(P.alvo || '') + '</div>' + ligadosDisp(P) + '</td><td class="num">' + (num(P.valor) != null ? 'R$ ' + moeda(num(P.valor)) : '—') + '</td>' +
       '<td>' + (P.atualizado ? new Date(P.atualizado).toLocaleDateString('pt-BR') : '') + '</td>' +
       '<td class="botoes"><button class="mini ok" data-abrirdisp="' + P.id + '">Abrir</button>' +
       '<button class="mini" data-dupdisp="' + P.id + '">Duplicar</button>' +
@@ -417,6 +417,10 @@ const Dispensa = {
 
   deOs(osId) {
     const o = DB.dados.os.find(x => x.id === osId);
+    /* A OS já tem dispensa: abre a que existe em vez de criar outra igual. */
+    const ja = this.lista().find(P => P.osId === osId);
+    if (ja && confirmar('A OS ' + o.numero + ' já tem a dispensa ' + (ja.processoNum || maiusc1(ja.servicoTitulo || '')) +
+      '.\n\nOK abre a que existe; Cancelar cria uma nova.')) { irPara('dispensa'); this.abrir(ja.id); return; }
     const preset = Object.assign(this.dadosEquip(o.equipId), { defeitos: o.descricao, osId: o.id });
     irPara('dispensa');
     this.nova(preset);
@@ -736,7 +740,13 @@ const Dispensa = {
       const b = e.target.closest('button'); if (!b) return;
       const d = b.dataset;
       if (d.abrirdisp) this.abrir(d.abrirdisp);
-      else if (d.soldisp) { irPara('obtencao', 'solemp'); Obt.novaSolemp(d.soldisp); }
+      else if (d.soldisp) {
+        /* Dispensa que já tem SOLEMP: abre a existente, a menos que se queira outra (entrega parcial, outro fornecedor). */
+        const ja = obt().solemps.find(s => s.dispensaId === d.soldisp);
+        irPara('obtencao', 'solemp');
+        if (ja && confirmar('Esta dispensa já tem a SOLEMP ' + (ja.numero || '(s/nº)') + '.\n\nOK abre a que existe; Cancelar cria outra.')) Obt.abrirSolemp(ja);
+        else Obt.novaSolemp(d.soldisp);
+      }
       else if (d.dupdisp) {
         const orig = this.lista().find(P => P.id === d.dupdisp);
         const copia = JSON.parse(JSON.stringify(orig));

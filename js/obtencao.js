@@ -213,7 +213,8 @@ const Obt = {
     $('#nSol').textContent = L.length;
     $('#tabSol tbody').innerHTML = vis.map(s => {
       const idx = SOL_ETAPAS.findIndex(e => e.v === s.etapa);
-      return '<tr><td class="mono">' + esc(s.numero || '—') + '<div class="sub">' + esc(s.dispensaTxt || '') + '</div></td>' +
+      return '<tr><td class="mono">' + esc(s.numero || '—') + '<div class="sub">' + (s.dispensaId && Dispensa.lista().some(P => P.id === s.dispensaId)
+          ? gancho('disp', s.dispensaId, esc(s.dispensaTxt || 'Dispensa'), 'Abrir a dispensa') : esc(s.dispensaTxt || '')) + '</div></td>' +
         '<td><b>' + esc(s.fornecedor || '(fornecedor a definir)') + '</b><div class="sub">' + esc((s.itens || []).map(i => i.desc).slice(0, 3).join('; ')) +
         ((s.itens || []).length > 3 ? '…' : '') + '</div></td><td class="mono">' + esc(s.ne || '—') + '</td><td class="num">' + moeda(solTotal(s)) + '</td>' +
         '<td><div class="casinhas" role="group" aria-label="Etapa da SOLEMP ' + esc(s.numero) + '">' + SOL_ETAPAS.map((e, i) =>

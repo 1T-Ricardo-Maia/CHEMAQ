@@ -82,6 +82,7 @@ const Ficha = {
       (e.obs ? '<p class="hint">' + esc(e.obs) + '</p>' : '') +
       '<div class="acoes fbotoes">' +
         '<button class="btn" data-fa="hor">Atualizar horímetro</button>' +
+        '<button class="btn ghost" data-gancho="mapa:' + e.id + '">Ver no mapa</button>' +
         '<button class="btn ghost" data-fa="os">Nova OS</button>' +
         '<button class="btn ghost" data-fa="oco">Nova ocorrência</button>' +
         '<button class="btn ghost" data-fa="rotina">Nova rotina</button>' +
@@ -95,17 +96,17 @@ const Ficha = {
         '<button class="mini" data-fa="dispRot" data-id="' + r.id + '">Dispensa</button></span></li>').join('') + '</ul>' : '',
         'Nenhuma rotina. ' + (mats.length ? 'Os materiais deste equipamento estão na aba Material: “Criar rotinas de troca no plano” cria as rotinas.' : 'Cadastre as rotinas do manual.')) +
       sec('OS abertas', abertas.length, abertas.length ? '<ul class="lista">' + abertas.map(o =>
-        '<li><span>OS ' + esc(o.numero) + ' · ' + esc(o.tipo) + '<div class="sub">' + dataBr(o.data) + ' · ' + esc(o.descricao) + '</div></span>' +
+        '<li><span>' + ganchoOs(o) + ' · ' + esc(o.tipo) + '<div class="sub">' + dataBr(o.data) + ' · ' + esc(o.descricao) + '</div>' + ligadosOs(o) + '</span>' +
         '<span class="dir botoes"><button class="mini ok" data-fa="concluir" data-id="' + o.id + '">Concluir</button>' +
         (o.tipo === 'Corretiva' ? '<button class="mini" data-fa="dispOs" data-id="' + o.id + '">Dispensa</button>' : '') + '</span></li>').join('') + '</ul>' : '',
         'Nenhuma OS aberta.') +
       sec('Ocorrências abertas', ocosAb.length, ocosAb.length ? '<ul class="lista">' + ocosAb.map(o =>
-        '<li><span>' + esc(o.numero) + ' · ' + esc(o.tipo) + ' ' + seloCondicao(o.condicao) + '<div class="sub">' + dataBr(o.data) + ' · ' + esc(o.descricao) + '</div></span>' +
+        '<li><span>' + gancho('oco', o.id, esc(o.numero), 'Abrir a ocorrência') + ' · ' + esc(o.tipo) + ' ' + seloCondicao(o.condicao) + '<div class="sub">' + dataBr(o.data) + ' · ' + esc(o.descricao) + '</div></span>' +
         '<span class="dir botoes"><button class="mini ok" data-oc="resolver" data-id="' + o.id + '">Resolver</button>' +
         '<button class="mini" data-oc="andamento" data-id="' + o.id + '">Providência</button></span></li>').join('') + '</ul>' : '',
         ocos.length ? 'Nenhuma aberta. ' + ocos.length + (ocos.length === 1 ? ' resolvida está' : ' resolvidas estão') + ' no histórico.' : 'Nenhuma ocorrência registrada.') +
       sec('Últimos serviços', feitas.length, feitas.length ? '<ol class="linhaTempo">' + feitas.slice(0, 8).map(o =>
-        '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') + ' · OS ' + esc(o.numero) + '</div>' +
+        '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') + ' · ' + ganchoOs(o) + '</div>' +
         '<div class="oque">' + esc(o.descricao) + '</div>' +
         (o.executado || o.pecas ? '<div class="det">' + esc([o.executado, o.pecas ? 'Peças: ' + o.pecas : ''].filter(Boolean).join('\n')) + '</div>' : '') +
         '</li>').join('') + '</ol>' + (feitas.length > 8 ? '<button class="mini" data-fa="hist">Ver o histórico completo</button>' : '') : '',
@@ -119,7 +120,7 @@ const Ficha = {
         const sobs = Sob.lista().filter(s => (s.equipIds || []).includes(e.id));
         return sec('Sobressalentes pesquisados', sobs.length, sobs.length ? '<ul class="lista">' + sobs.slice(0, 12).map(s => {
           const r = Sob.referencia(s);
-          return '<li><span>' + esc(s.nome) + (s.pn ? ' <span class="mono">' + esc(s.pn) + '</span>' : '') + '<div class="sub">' +
+          return '<li><span>' + gancho('sob', s.id, esc(s.nome), 'Abrir o sobressalente') + (s.pn ? ' <span class="mono">' + esc(s.pn) + '</span>' : '') + '<div class="sub">' +
             (s.cotacoes || []).length + ' cotação(ões)' + (s.catalogo ? ' · cat. ' + esc(s.catalogo) + (s.tabela ? ' tab. ' + esc(s.tabela) : '') : '') + '</div></span>' +
             '<span class="dir">' + (r.ref != null ? 'R$ ' + moeda(r.ref) : '—') + '</span></li>';
         }).join('') + '</ul>' + '<button class="mini" data-ir="materiais:sobressalentes" data-fechaficha>Abrir sobressalentes</button>' : '',
@@ -127,7 +128,8 @@ const Ficha = {
       })() : '') +
       sec('Dispensas', disps.length, disps.length ? '<ul class="lista">' + disps.map(P =>
         '<li><span>' + esc(maiusc1(P.servicoTitulo || 'Dispensa')) + '<div class="sub">' + esc(P.processoNum || 'sem NUP') +
-        (P.atualizado ? ' · ' + new Date(P.atualizado).toLocaleDateString('pt-BR') : '') + '</div></span>' +
+        (P.atualizado ? ' · ' + new Date(P.atualizado).toLocaleDateString('pt-BR') : '') + '</div>' +
+        Rel.solempsDaDisp(P.id).map(s => '<div class="sub">' + gancho('sol', s.id, 'SOLEMP ' + esc(s.numero || 's/nº') + ' · ' + esc(etapaSol(s))) + '</div>').join('') + '</span>' +
         '<span class="dir botoes">' + (num(P.valor) != null ? 'R$ ' + moeda(num(P.valor)) + ' ' : '') +
         '<button class="mini" data-fa="abrirDisp" data-id="' + P.id + '">Abrir</button></span></li>').join('') + '</ul>' : '',
         'Nenhuma dispensa para este equipamento.') +
