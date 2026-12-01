@@ -10,6 +10,6 @@
 'use strict';
 
 const NUVEM_CONFIG = {
-  url: '',      // ex.: 'https://abcdefghijklmnop.supabase.co'
-  anonKey: ''   // ex.: 'eyJhbGciOi...' ou 'sb_publishable_...'
+  url: 'https://kswvkpncvdctakpqnnxb.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtzd3ZrcG5jdmRjdGFrcHFubnhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTYyMjQsImV4cCI6MjExMTYzMjIyNH0.zJRL4DdjiMNXDHdiPFryG8G6a0ydpK_hWnhFqesl72A' // chave anon (pública)
 };
