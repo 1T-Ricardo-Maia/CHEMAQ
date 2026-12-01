@@ -34,6 +34,7 @@ function renderTudo() {
   Servicos.render();
   Obt.render();
   Precos.render();
+  Sob.render();
   Config.render();
 }
 
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Materiais.ligar();
   Catmat.ligar();
   Precos.ligar();
+  Sob.ligar();
   Servicos.ligar();
   Obt.ligar();
   Config.ligar();

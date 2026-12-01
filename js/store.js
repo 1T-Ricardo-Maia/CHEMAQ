@@ -20,6 +20,7 @@ function bancoVazio() {
     rotinas: [],
     os: [],
     ocorrencias: [],
+    sobressalentes: [],
     combustivel: [],
     combConfig: { robInicial: null, robInicialData: '', capacidade: null },
     trechos: [],

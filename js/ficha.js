@@ -115,6 +115,16 @@ const Ficha = {
         '<span class="dir">' + (it.estoque ? esc(it.estoque) + ' em estoque' : 'estoque não informado') + '</span></li>').join('') + '</ul>' +
         '<button class="mini" data-fa="material">Abrir na aba Material</button>' : '',
         'Nenhum material da aba Material ligado a ' + (e.tag ? 'esta tag' : 'este equipamento (cadastre a tag)') + '.') +
+      (typeof Sob !== 'undefined' ? (() => {
+        const sobs = Sob.lista().filter(s => (s.equipIds || []).includes(e.id));
+        return sec('Sobressalentes pesquisados', sobs.length, sobs.length ? '<ul class="lista">' + sobs.slice(0, 12).map(s => {
+          const r = Sob.referencia(s);
+          return '<li><span>' + esc(s.nome) + (s.pn ? ' <span class="mono">' + esc(s.pn) + '</span>' : '') + '<div class="sub">' +
+            (s.cotacoes || []).length + ' cotação(ões)' + (s.catalogo ? ' · cat. ' + esc(s.catalogo) + (s.tabela ? ' tab. ' + esc(s.tabela) : '') : '') + '</div></span>' +
+            '<span class="dir">' + (r.ref != null ? 'R$ ' + moeda(r.ref) : '—') + '</span></li>';
+        }).join('') + '</ul>' + '<button class="mini" data-ir="materiais:sobressalentes" data-fechaficha>Abrir sobressalentes</button>' : '',
+          'Nenhuma peça pesquisada para este equipamento. Use Material › Sobressalentes e cotações.');
+      })() : '') +
       sec('Dispensas', disps.length, disps.length ? '<ul class="lista">' + disps.map(P =>
         '<li><span>' + esc(maiusc1(P.servicoTitulo || 'Dispensa')) + '<div class="sub">' + esc(P.processoNum || 'sem NUP') +
         (P.atualizado ? ' · ' + new Date(P.atualizado).toLocaleDateString('pt-BR') : '') + '</div></span>' +

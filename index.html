@@ -266,6 +266,11 @@
 
 <!-- ═══════════ MATERIAIS ═══════════ -->
 <section id="tab-materiais" class="hidden">
+  <div class="subtabs" role="tablist" aria-label="Material">
+    <button data-sub="consumo" aria-selected="true">Consumo anual</button>
+    <button data-sub="sobressalentes" aria-selected="false">Sobressalentes e cotações</button>
+  </div>
+  <div data-subpainel="consumo">
   <div class="card">
     <div class="cab"><h2>Materiais comuns da máquina</h2>
       <div class="acoes"><button class="btn ghost" id="btnMatRotinas">Criar rotinas de troca no plano</button></div></div>
@@ -298,6 +303,42 @@
     <p class="hint">Passe o mouse sobre o consumo para ver a memória de cálculo. "Comprar" vazio usa o valor sugerido (cinza); digite para trocar. Preços sem pesquisa recente vêm da última compra e precisam de cotação. Os vínculos marcados "confirmar" são suposições até a Divisão de Máquinas conferir.</p>
     <div class="cab"><div id="matResumo"></div>
       <div class="acoes"><button class="btn" id="btnMatDispensa">Criar dispensa com os itens marcados</button></div></div>
+  </div>
+  </div>
+
+  <div data-subpainel="sobressalentes" class="hidden">
+  <div class="card" id="sobBuscaCard">
+    <div class="cab"><h2>Busca rápida na internet</h2>
+      <div class="acoes"><button class="btn ghost" id="btnSobLojas">Lojas do ramo</button></div></div>
+    <p class="hint">Digite o nº de peça (do catálogo do fabricante) ou o nome da peça e escolha o equipamento: os botões abrem a busca pronta em cada site, numa aba nova. Achou? Cole o link aqui embaixo e salve o preço: ele fica guardado com a loja, a data e a hora do acesso (IN SEGES/ME nº 65/2021, art. 5º, III, pede essas duas informações e cotação de no máximo 6 meses).</p>
+    <form id="formSobBusca" class="row" autocomplete="off">
+      <div><label>Nº de peça ou nome</label><input type="text" name="termo" placeholder="4441400010  ou  mufla"></div>
+      <div><label>Equipamento</label><select name="equipId"></select></div>
+      <div class="estreito check"><label><input type="checkbox" name="comModelo" checked> Incluir fabricante e modelo</label></div>
+    </form>
+    <div id="sobAtalhos" class="atalhos"></div>
+    <div id="sobJa"></div>
+    <div class="row sobColar">
+      <div><label>Link do produto encontrado</label><input type="url" id="sobLink" placeholder="https://www.loja.com.br/produto/..."></div>
+      <div class="estreito"><label>Preço (R$)</label><input type="text" inputmode="decimal" id="sobPreco" placeholder="0,00"></div>
+      <div class="estreito"><button type="button" class="btn" id="btnSobSalvarLink">Salvar cotação</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cab"><h2>Sobressalentes pesquisados <span class="n" id="nSob">0</span></h2>
+      <div class="acoes"><button class="btn ghost" id="btnSobCsv">Exportar planilha</button><button class="btn ghost" id="btnSobCatalogo">Do catálogo de peças</button><button class="btn" id="btnSobNovo">Novo sobressalente</button></div></div>
+    <p class="hint">Cada peça guarda o nº de peça, o catálogo e a tabela de onde saiu, os equipamentos onde vai e todas as cotações (loja, link, valor, data). Cotações com mais de 6 meses ficam apagadas e não entram no preço de referência. Marque as peças e crie a dispensa, ou leve as cotações de uma peça à pesquisa de preços.</p>
+    <div class="filtros">
+      <select id="fSobEquip" aria-label="Filtrar por equipamento"><option value="">Todos os equipamentos</option></select>
+      <input type="text" id="fSobBusca" placeholder="Buscar por nº de peça, nome, loja ou catálogo" aria-label="Buscar sobressalente">
+    </div>
+    <div class="tabela-wrap"><table class="tabela" id="tabSob">
+      <thead><tr><th></th><th>Peça</th><th>Onde vai · catálogo</th><th>Cotações</th><th class="num">Referência (R$)</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="vazio hidden" id="vazioSob"></p>
+    <div class="cab"><div id="sobResumo"></div>
+      <div class="acoes"><button class="btn" id="btnSobDispensa">Criar dispensa com as peças marcadas</button></div></div>
+  </div>
   </div>
 </section>
 
@@ -976,6 +1017,90 @@
   </form>
 </dialog>
 
+<dialog id="dlgSob" aria-labelledby="dlgSobTit">
+  <form method="dialog">
+    <h3 id="dlgSobTit">Sobressalente</h3>
+    <div class="row">
+      <div><label>Denominação *</label><input type="text" name="nome" required placeholder="Mufla"></div>
+      <div><label>Nº de peça (fabricante)</label><input type="text" name="pn" class="mono" placeholder="4441400010"></div>
+      <div><label>Fabricante da peça</label><input type="text" name="fabricante" placeholder="MTU, MWM, Twin Disc..."></div>
+    </div>
+    <div><label>Onde vai</label><div class="sobEquips" id="sobEquips"></div></div>
+    <div class="row">
+      <div class="estreito"><label>Qtd por equipamento</label><input type="number" min="0" step="1" name="qtdEquip"></div>
+      <div class="estreito"><label>Unidade</label><input type="text" name="un" placeholder="UN"></div>
+      <div class="estreito"><label>A bordo</label><input type="number" min="0" step="1" name="estoque"></div>
+      <div class="estreito"><label>Comprar</label><input type="number" min="0" step="1" name="comprar"></div>
+    </div>
+    <div class="row">
+      <div><label>Catálogo de peças</label><input type="text" name="catalogo" placeholder="1199112200"></div>
+      <div class="estreito"><label>Tabela</label><input type="text" name="tabela" placeholder="10 02"></div>
+      <div class="estreito"><label>Posição</label><input type="text" name="pos" placeholder="01"></div>
+    </div>
+    <div class="row">
+      <div><label>Outros números (referências cruzadas, código da loja)</label><input type="text" name="outros" placeholder="separe por vírgula"></div>
+      <div class="estreito"><label>CATMAT</label><input type="text" name="catmat" class="mono"></div>
+    </div>
+    <div><label>Especificação / observações</label><textarea name="espec" rows="3" placeholder="Medidas, material, aplicação, o que conferir no recebimento."></textarea></div>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCot" aria-labelledby="dlgCotTit">
+  <form method="dialog">
+    <h3 id="dlgCotTit">Cotação</h3>
+    <div><label>Peça *</label><select name="sobId" required></select></div>
+    <div><label>Link do produto</label><input type="url" name="link" placeholder="https://..."></div>
+    <div class="row">
+      <div><label>Loja / fornecedor *</label><input type="text" name="loja" required></div>
+      <div class="estreito"><label>Preço unitário (R$) *</label><input type="text" inputmode="decimal" name="preco" required></div>
+      <div class="estreito"><label>Frete (R$)</label><input type="text" inputmode="decimal" name="frete"></div>
+    </div>
+    <div class="row">
+      <div class="estreito"><label>Data do acesso *</label><input type="date" name="data" required></div>
+      <div class="estreito"><label>Hora</label><input type="time" name="hora"></div>
+      <div><label>Prazo / disponibilidade</label><input type="text" name="prazo" placeholder="pronta entrega, 15 dias, sob encomenda"></div>
+    </div>
+    <div class="row">
+      <div><label>Tipo da fonte</label><select name="tipo"><option value="site">Sítio eletrônico (art. 5º, III)</option><option value="fornecedor">Pesquisa direta com fornecedor (art. 5º, IV)</option><option value="nf">Nota fiscal de compra (art. 5º, V)</option></select></div>
+      <div class="estreito check"><label><input type="checkbox" name="original"> Peça original</label></div>
+    </div>
+    <div><label>Descrição na loja / observações</label><textarea name="obs" rows="2" placeholder="Como o produto aparece na loja, marca, se é paralela, condições."></textarea></div>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSobCat" aria-labelledby="dlgSobCatTit">
+  <form method="dialog">
+    <h3 id="dlgSobCatTit">Sobressalentes do catálogo de peças</h3>
+    <p class="hint">Escolha a tabela do catálogo, marque as peças e os equipamentos onde elas vão. Peça com o mesmo nº que já está cadastrada só ganha os equipamentos novos. Para outra tabela, cole as linhas (posição, nº de peça, denominação, quantidade) no campo de baixo.</p>
+    <div class="row">
+      <div><label>Tabela do catálogo</label><select id="sobCatTab"></select></div>
+    </div>
+    <div id="sobCatItens" class="sobCatItens"></div>
+    <div><label>Onde vão</label><div class="sobEquips" id="sobCatEquips"></div></div>
+    <details><summary>Colar linhas de outra tabela</summary>
+      <div class="row">
+        <div><label>Catálogo</label><input type="text" id="sobCatNum" placeholder="1199112200"></div>
+        <div class="estreito"><label>Tabela</label><input type="text" id="sobCatTabNum" placeholder="10 02"></div>
+        <div><label>Fabricante</label><input type="text" id="sobCatFab" placeholder="MTU"></div>
+      </div>
+      <textarea id="sobCatColar" rows="5" placeholder="01 4441400010 MUFLA 1&#10;03 007604012103 BUJÃO 4"></textarea>
+      <button type="button" class="mini" id="btnSobCatLer">Ler as linhas</button>
+    </details>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Cadastrar marcadas</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSobLojas" aria-labelledby="dlgSobLojasTit">
+  <form method="dialog">
+    <h3 id="dlgSobLojasTit">Lojas do ramo</h3>
+    <p class="hint">Um site por linha (só o endereço, ex.: rgmartifer.com.br). O botão “Lojas do ramo” busca em todos de uma vez pelo Google, e cada loja ganha o seu botão. As lojas das cotações que você salvar entram sozinhas.</p>
+    <textarea name="lojas" rows="8"></textarea>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgOco" aria-labelledby="dlgOcoTit">
   <form method="dialog">
     <h3 id="dlgOcoTit">Ocorrência</h3>
@@ -1172,6 +1297,7 @@
 <script src="js/materiais.js"></script>
 <script src="js/catmat.js"></script>
 <script src="js/precos.js"></script>
+<script src="js/sobressalentes.js"></script>
 <script src="js/servicos.js"></script>
 <script src="js/painel.js"></script>
 <script src="js/ficha.js"></script>
