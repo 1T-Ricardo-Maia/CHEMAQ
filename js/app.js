@@ -27,6 +27,7 @@ function ligarDialogo(sel, gravar) {
 function renderTudo() {
   Painel.render();
   Manut.render();
+  Ocor.render();
   Comb.render();
   Dispensa.render();
   Materiais.render();
@@ -45,6 +46,7 @@ function relogio() {
 document.addEventListener('DOMContentLoaded', () => {
   DB.carregar();
   Manut.ligar();
+  Ocor.ligar();
   Comb.ligar();
   Dispensa.ligar();
   Processo.ligar();

@@ -55,6 +55,8 @@ const Ficha = {
     const abertas = d.os.filter(o => o.equipId === e.id && o.status === 'Aberta');
     const feitas = d.os.filter(o => o.equipId === e.id && o.status === 'Concluída')
       .sort((a, b) => (b.dataConclusao || '').localeCompare(a.dataConclusao || ''));
+    const ocos = Ocor.ordenar((d.ocorrencias || []).filter(o => o.equipId === e.id));
+    const ocosAb = ocos.filter(o => o.status !== 'Resolvida');
     const ha = this.horasAno(e);
     const mats = this.materiais(e);
     const disps = this.dispensas(e);
@@ -81,6 +83,7 @@ const Ficha = {
       '<div class="acoes fbotoes">' +
         '<button class="btn" data-fa="hor">Atualizar horímetro</button>' +
         '<button class="btn ghost" data-fa="os">Nova OS</button>' +
+        '<button class="btn ghost" data-fa="oco">Nova ocorrência</button>' +
         '<button class="btn ghost" data-fa="rotina">Nova rotina</button>' +
         '<button class="btn ghost" data-fa="servico">Montar serviço</button>' +
         '<button class="btn ghost" data-fa="editar">Editar cadastro</button>' +
@@ -96,6 +99,11 @@ const Ficha = {
         '<span class="dir botoes"><button class="mini ok" data-fa="concluir" data-id="' + o.id + '">Concluir</button>' +
         (o.tipo === 'Corretiva' ? '<button class="mini" data-fa="dispOs" data-id="' + o.id + '">Dispensa</button>' : '') + '</span></li>').join('') + '</ul>' : '',
         'Nenhuma OS aberta.') +
+      sec('Ocorrências abertas', ocosAb.length, ocosAb.length ? '<ul class="lista">' + ocosAb.map(o =>
+        '<li><span>' + esc(o.numero) + ' · ' + esc(o.tipo) + ' ' + seloCondicao(o.condicao) + '<div class="sub">' + dataBr(o.data) + ' · ' + esc(o.descricao) + '</div></span>' +
+        '<span class="dir botoes"><button class="mini ok" data-oc="resolver" data-id="' + o.id + '">Resolver</button>' +
+        '<button class="mini" data-oc="andamento" data-id="' + o.id + '">Providência</button></span></li>').join('') + '</ul>' : '',
+        ocos.length ? 'Nenhuma aberta. ' + ocos.length + (ocos.length === 1 ? ' resolvida está' : ' resolvidas estão') + ' no histórico.' : 'Nenhuma ocorrência registrada.') +
       sec('Últimos serviços', feitas.length, feitas.length ? '<ol class="linhaTempo">' + feitas.slice(0, 8).map(o =>
         '<li><div class="quando">' + dataBr(o.dataConclusao) + (o.horimetro ? ' · ' + fmt(num(o.horimetro)) + ' h' : '') + ' · OS ' + esc(o.numero) + '</div>' +
         '<div class="oque">' + esc(o.descricao) + '</div>' +
@@ -124,6 +132,7 @@ const Ficha = {
     switch (b.dataset.fa) {
       case 'hor': Manut.atualizarHorimetro(eqId); break;
       case 'os': fechaE(() => Manut.abrirOs(null, { equipId: eqId })); break;
+      case 'oco': fechaE(() => Ocor.abrir(null, { equipId: eqId })); break;
       case 'rotina': fechaE(() => { Manut.abrirRotina(); const f = $('#dlgRotina form'); $('[name=equipId]', f).value = eqId; }); break;
       case 'editar': fechaE(() => Manut.abrirEquip(eqId)); break;
       case 'servico': fechaE(() => { const c = servCfg(); c.equipId = eqId; c.pacote = ''; DB.salvar(); irPara('servicos'); }); break;

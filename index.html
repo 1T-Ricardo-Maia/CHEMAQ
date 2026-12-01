@@ -67,13 +67,15 @@
   </div>
   <div class="plate">CHEMAQ<small><span id="nomeNavio">Departamento de Máquinas</span></small></div>
   <div class="topoDir"><button type="button" class="selo-st chipNuvem hidden" id="chipNuvem" data-ir="config"></button>
-    <button class="btn rapido" id="btnSondTopo" title="Colar a mensagem de sondagem do WhatsApp">+ Sondagem</button>
+    <button class="btn rapido" id="btnOcoTopo" title="Registrar uma avaria ou novidade">+ <span class="rotL">Ocorrência</span><span class="rotC">Ocor.</span></button>
+    <button class="btn rapido" id="btnSondTopo" title="Colar a mensagem de sondagem do WhatsApp">+ <span class="rotL">Sondagem</span><span class="rotC">Sond.</span></button>
     <div class="clock" id="relogio" aria-live="off"><b>--:--</b>—</div></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Módulos">
   <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
   <button role="tab" data-tab="manutencao" aria-selected="false">Manutenção</button>
+  <button role="tab" data-tab="ocorrencias" aria-selected="false">Ocorrências</button>
   <button role="tab" data-tab="combustivel" aria-selected="false">Combustível</button>
   <button role="tab" data-tab="materiais" aria-selected="false">Material</button>
   <button role="tab" data-tab="servicos" aria-selected="false">Serviço</button>
@@ -99,6 +101,7 @@
     <div class="card warn"><h2>Manutenções vencidas <span class="n" id="nPainelVenc">0</span></h2><div id="painelVenc" class="scroller"></div></div>
     <div class="card"><h2>A vencer <span class="n" id="nPainelAvencer">0</span></h2><div id="painelAvencer" class="scroller"></div></div>
     <div class="card"><h2>Ordens de serviço abertas <span class="n" id="nPainelOs">0</span></h2><div id="painelOs" class="scroller"></div></div>
+    <div class="card"><h2>Ocorrências abertas <span class="n" id="nPainelOco">0</span></h2><div id="painelOco" class="scroller"></div></div>
     <div class="card"><h2>Horímetros</h2><div id="painelHor" class="scroller"></div></div>
   </div>
 </section>
@@ -163,15 +166,42 @@
 
   <div data-subpainel="historico" class="hidden">
     <div class="card">
-      <div class="cab"><h2>Histórico de manutenção <span class="n" id="nHist">0</span></h2>
+      <div class="cab"><h2>Histórico de manutenção e ocorrências <span class="n" id="nHist">0</span></h2>
         <div class="acoes"><button class="btn ghost" id="btnCsvHist">Exportar planilha</button></div></div>
       <div class="filtros">
         <select id="fHistEquip" aria-label="Filtrar por equipamento"><option value="">Todos os equipamentos</option></select>
-        <input type="text" id="fHistBusca" placeholder="Buscar no serviço, peças ou executante" aria-label="Buscar">
+        <div class="chips" id="fHistTipo">
+          <button class="chip" data-htipo="" aria-pressed="true">Tudo</button>
+          <button class="chip" data-htipo="os" aria-pressed="false">Serviços (OS)</button>
+          <button class="chip" data-htipo="oco" aria-pressed="false">Ocorrências</button>
+        </div>
+        <input type="text" id="fHistBusca" placeholder="Buscar no serviço, providências, peças ou executante" aria-label="Buscar">
       </div>
       <ol class="linhaTempo" id="listaHist"></ol>
-      <p class="vazio hidden" id="vazioHist">Nenhum serviço concluído ainda. Ao concluir uma OS, ela entra aqui.</p>
+      <p class="vazio hidden" id="vazioHist">Nada no histórico ainda. As OS concluídas e as ocorrências registradas entram aqui.</p>
     </div>
+  </div>
+</section>
+
+<!-- ═══════════ OCORRÊNCIAS ═══════════ -->
+<section id="tab-ocorrencias" class="hidden">
+  <div class="card">
+    <div class="cab"><h2>Ocorrências <span class="n" id="nOco">0</span></h2>
+      <div class="acoes"><button class="btn ghost" id="btnCsvOco">Exportar planilha</button><button class="btn" id="btnNovaOco">Nova ocorrência</button></div></div>
+    <p class="hint" id="ocoResumo"></p>
+    <div class="filtros">
+      <div class="chips" id="fOcoStatus">
+        <button class="chip" data-ocst="Aberta" aria-pressed="true">Abertas</button>
+        <button class="chip" data-ocst="Resolvida" aria-pressed="false">Resolvidas</button>
+        <button class="chip" data-ocst="" aria-pressed="false">Todas</button>
+      </div>
+      <select id="fOcoEquip" aria-label="Filtrar por equipamento"><option value="">Todos os equipamentos</option></select>
+      <input type="text" id="fOcoBusca" placeholder="Buscar na descrição, providências ou responsável" aria-label="Buscar">
+    </div>
+    <div class="tabela-wrap"><table class="tabela" id="tabOco">
+      <thead><tr><th>Nº / data</th><th>Equipamento</th><th>Tipo</th><th>Ocorrência e providências</th><th>Situação</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="vazio hidden" id="vazioOco"></p>
   </div>
 </section>
 
@@ -931,6 +961,7 @@
       <div><label>Status</label><select name="status"><option>Aberta</option><option>Concluída</option></select></div>
     </div>
     <div><label>Serviço / defeito *</label><textarea name="descricao" rows="2" required></textarea></div>
+    <input type="hidden" name="ocorrenciaId">
     <fieldset class="conclusao">
       <legend>Conclusão</legend>
       <div class="row">
@@ -941,6 +972,29 @@
       <div><label>Serviço executado</label><textarea name="executado" rows="2"></textarea></div>
       <div><label>Peças e materiais usados</label><textarea name="pecas" rows="2" placeholder="1x filtro de óleo P/N ..., 40 L óleo SAE 40"></textarea></div>
     </fieldset>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgOco" aria-labelledby="dlgOcoTit">
+  <form method="dialog">
+    <h3 id="dlgOcoTit">Ocorrência</h3>
+    <div class="row">
+      <div><label>Data *</label><input type="date" name="data" required></div>
+      <div><label>Hora</label><input type="time" name="hora"></div>
+      <div><label>Tipo</label><select name="tipo"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Equipamento</label><select name="equipId"></select></div>
+      <div><label>Condição do equipamento</label><select name="condicao"></select></div>
+    </div>
+    <div><label>O que aconteceu *</label><textarea name="descricao" rows="3" required placeholder="Ex.: MCA 2 com vazamento de água salgada no selo da bomba de água bruta; parado para reparo."></textarea></div>
+    <div><label>Providências / o que foi feito</label><textarea name="providencias" rows="4" placeholder="Uma linha por providência. Ex.: 01/12/2026 — trocado o selo mecânico; testado 1 h sem vazamento."></textarea></div>
+    <div class="row">
+      <div><label>Responsável</label><input type="text" name="responsavel" placeholder="Quem tratou"></div>
+      <div><label>Status</label><select name="status"><option>Aberta</option><option>Resolvida</option></select></div>
+      <div class="solucao"><label>Data da solução</label><input type="date" name="dataSolucao"></div>
+    </div>
     <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
   </form>
 </dialog>
@@ -1104,6 +1158,7 @@
 <script src="js/nuvem-config.js"></script>
 <script src="js/nuvem.js"></script>
 <script src="js/manutencao.js"></script>
+<script src="js/ocorrencias.js"></script>
 <script src="js/sondagem.js"></script>
 <script src="js/distancias.js"></script>
 <script src="js/combustivel.js"></script>
