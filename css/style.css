@@ -463,3 +463,33 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--brass);outline:none
 .mm-tela{display:flex}
 .mm-svg{margin:auto;flex:none}
 .mm-achou{color:var(--warn-ink);font-weight:500}
+
+/* ---- DS (delineamento) como checklist ---- */
+label.btn{display:inline-flex;align-items:center;margin:0;cursor:pointer}
+.ds-desc{max-width:520px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ds-descricao{font-size:13px;line-height:1.5;margin:0 0 10px}
+.ds-barra{position:relative;height:16px;min-width:110px;background:var(--campo);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ds-barra i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,rgba(95,203,154,.35),rgba(95,203,154,.6))}
+.ds-barra span{position:relative;display:block;text-align:center;font-family:var(--mono);font-size:11px;line-height:14px;color:var(--ink)}
+.ds-sec{margin-top:18px}
+.ds-h{font-size:14px;margin:8px 0 6px}
+.ds-h .n{font-family:var(--mono);color:var(--terra);font-weight:500;letter-spacing:0;margin-left:4px}
+.ds-sec .acoes .sub{margin-right:4px}
+.ds-lista{list-style:none;margin:0;padding:0}
+.ds-lista li{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:start;padding:9px 4px;border-bottom:1px solid var(--line2)}
+.ds-lista li:last-child{border-bottom:0}
+.ds-lista li.feito{background:var(--ok-bg)}
+.ds-lista li.feito .ds-txt{color:var(--muted)}
+.ds-lista li.parcial{background:var(--warn-bg)}
+.ds-ck{margin:0;padding-top:1px}
+.ds-ck input{width:20px;height:20px;accent-color:var(--bordo);cursor:pointer}
+.ds-txt{font-size:13px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.ds-n{color:var(--terra);margin-right:2px}
+.ds-val{text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.ds-val .sub{font-family:var(--mono)}
+@media (max-width:560px){
+  .ds-lista li{grid-template-columns:auto 1fr auto}
+  .ds-lista li .ds-val{grid-column:2;text-align:left}
+  .ds-lista li .mini{grid-column:3;grid-row:1}
+}
+@media print{ .ds-ck input{accent-color:#000} .ds-lista li.feito{background:none} }

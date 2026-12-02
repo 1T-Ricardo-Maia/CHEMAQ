@@ -30,6 +30,7 @@ function renderTudo() {
   Painel.render();
   Manut.render();
   Ocor.render();
+  Delin.render();
   Comb.render();
   Dispensa.render();
   Materiais.render();
@@ -51,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   DB.carregar();
   Manut.ligar();
   Ocor.ligar();
+  Delin.ligar();
   Comb.ligar();
   Dispensa.ligar();
   Processo.ligar();
