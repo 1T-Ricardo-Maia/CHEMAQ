@@ -143,6 +143,128 @@ function itensTabela(txt) {
     : { item: '', espec: c[0], cod: '', qtd: '', un: '', vu: '', vt: c[c.length - 1] || '' });
 }
 
+/* ---- Textos do Compras.gov.br em Word: um .docx por documento, campo a campo, na casca do modelo da peça ---- */
+const COMPRAS_DOC = {
+  etp: { n: '04', arq: 'ETP', modelo: '04-ETP', titulo: 'Estudo Técnico Preliminar', num: 'numETP' },
+  aviso: { n: '12', arq: 'AVISO', modelo: '12-AVISO', titulo: 'Aviso de Contratação Direta', num: 'numAviso' },
+  tr: { n: '13', arq: 'TR', modelo: '13-TR', titulo: 'Termo de Referência', num: 'numTR' }
+};
+const wx = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const TNR = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman"/>';
+/* Parágrafo no padrão das peças: op = {jc, b, sz, tnr, i, cor, antes, depois, keep} */
+function wp(txt, op) {
+  op = op || {};
+  const rpr = (op.tnr ? TNR : '') + (op.b ? '<w:b/>' : '<w:b w:val="0"/>') + (op.i ? '<w:i/>' : '') +
+    (op.cor ? '<w:color w:val="' + op.cor + '"/>' : '') + (op.sz ? '<w:sz w:val="' + op.sz + '"/>' : '');
+  return '<w:p><w:pPr>' + (op.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (op.antes || 0) + '" w:after="' +
+    (op.depois == null ? 100 : op.depois) + '"/><w:jc w:val="' + (op.jc || 'both') + '"/></w:pPr>' +
+    (txt ? '<w:r><w:rPr>' + rpr + '</w:rPr><w:t xml:space="preserve">' + wx(txt) + '</w:t></w:r>' : '') + '</w:p>';
+}
+/* Tabela no estilo do modelo (TableGrid, cabeçalho cinza). */
+function wtab(linhas, larg, cab) {
+  return '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:type="dxa" w:w="' + larg.reduce((a, b) => a + b, 0) +
+    '"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + larg.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+    linhas.map((l, i) => '<w:tr>' + larg.map((w, j) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + w + '"/>' +
+      (cab && !i ? '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>' : '') + '</w:tcPr>' +
+      [].concat(l[j] == null ? '' : l[j]).map(t => wp(t, { jc: cab && !i ? 'center' : 'both', b: cab && !i, sz: cab ? 18 : null, depois: 60 })).join('') +
+      '</w:tc>').join('') + '</w:tr>').join('') + '</w:tbl>';
+}
+/* Estrutura de cada documento como o Compras.gov.br pede (ETP digital e modelos da AGU de TR e Aviso que o sistema carrega),
+ * na ordem e com os nomes das seções do sistema. Cada seção traz os campos do CHEMAQ que a preenchem:
+ *   'chave'            texto do CHEMAQ (CAMPOS);
+ *   [rótulo, fn(P, v)] texto montado aqui com os dados da dispensa;
+ *   null               seção que fica com o texto-padrão do modelo da AGU (só conferir). */
+const ESTRUTURA_COMPRAS = {
+  etp: [
+    ['1. Informações Básicas', [['Número do processo', (P, v) => v.nup]]],
+    ['2. Descrição da necessidade', ['necessidade']],
+    ['3. Área requisitante', ['etpArea']],
+    ['4. Descrição dos Requisitos da Contratação', ['requisitos']],
+    ['5. Levantamento de Mercado', ['mercado']],
+    ['6. Descrição da solução como um todo', ['solucao']],
+    ['7. Estimativa das Quantidades a serem Contratadas', ['quantidades']],
+    ['8. Estimativa do Valor da Contratação', ['etpValor']],
+    ['9. Justificativa para o Parcelamento ou não da Solução', ['parcelamento']],
+    ['10. Contratações Correlatas e/ou Interdependentes', ['correlatas']],
+    ['11. Alinhamento entre a Contratação e o Planejamento', ['alinhamento']],
+    ['12. Benefícios a serem alcançados com a contratação', ['beneficiosTxt']],
+    ['13. Providências a serem Adotadas', ['providencias']],
+    ['14. Possíveis Impactos Ambientais', ['impactos']],
+    ['15. Declaração de Viabilidade', ['viabilidade']]
+  ],
+  tr: [
+    ['1. Condições gerais da contratação', ['trObjeto', 'trTabela', 'trDivergencia', 'trVigencia']],
+    ['2. Fundamentação e descrição da necessidade da contratação', [['2.1. Fundamentação', (P, v, tf) => tf('necessidade')], 'trPar']],
+    ['3. Descrição da solução como um todo', [['3.1. Descrição da solução', (P, v, tf) => tf('solucao')]]],
+    ['4. Requisitos da contratação', ['trRequisitos']],
+    ['5. Modelo de execução do objeto', ['trExecucao', 'trGarantia']],
+    ['6. Modelo de gestão do contrato', null],
+    ['7. Sanções administrativas', null],
+    ['8. Critérios de medição e de pagamento', null],
+    ['9. Forma e critérios de seleção do fornecedor', [['9.1. Forma de seleção', () => 'O fornecedor será selecionado por meio de dispensa eletrônica, com fundamento no art. 75, inciso II, da Lei nº 14.133/2021.']]],
+    ['10. Estimativas do valor da contratação', [['10.1. Valor máximo aceitável', (P, v) => 'O custo estimado total da contratação é de ' + v.valorExtenso + ', conforme a pesquisa de preços que instrui o processo.']]],
+    ['11. Adequação orçamentária', [['11.1. Dotação', P => dotacaoTxt(P) || 'A despesa correrá à conta dos recursos consignados no orçamento da União para o exercício, na dotação a ser indicada pela UGE.']]],
+    ['12. Informações não sigilosas', null]
+  ],
+  aviso: [
+    ['Preâmbulo', ['avisoPreambulo']],
+    ['1. Objeto da contratação direta', ['avisoObjeto', 'avisoItem', 'avisoGerais']],
+    ['2. Registro de preços', [['2.1', () => 'Não se aplica.']]],
+    ['3. Participação na dispensa eletrônica', [['3.2. Participação exclusiva', P => {
+      const val = num(P.valor) != null ? num(P.valor) : numBR(P.valor);
+      return !(val >= 80000) ? 'Participação exclusiva de Microempresas (ME), Empresas de Pequeno Porte (EPP), Microempreendedores Individuais (MEI) e sociedades cooperativas equiparadas, por se tratar de contratação com valor total estimado inferior a R$ 80.000,00 (art. 48, inciso I, da Lei Complementar nº 123/2006).'
+        : 'Participação ampla: valor total estimado superior a R$ 80.000,00, não se aplicando a exclusividade do art. 48, inciso I, da Lei Complementar nº 123/2006.';
+    }]]],
+    ['4. Ingresso na disputa e apresentação das propostas', [['4.7. Validade da proposta', () => '60 (sessenta) dias.'],
+      ['4.10. Vistoria', (P, v) => 'Facultada, conforme o item 5.4 do Termo de Referência, mediante agendamento com a ' + ((DB.dados.dispCfg || {}).setor || 'Divisão de Máquinas') + ', podendo ser substituída por declaração do fornecedor.']]],
+    ['5. Fase de lances', [['5.3.2. Intervalo mínimo entre lances', () => '2% (dois por cento) do valor inicial do item (art. 14, § 1º, da IN SEGES/ME nº 67/2021).']]],
+    ['6. Julgamento das propostas', null],
+    ['7. Habilitação', [['7.3. Prazo para documentos complementares', () => '2 (duas) horas.']]],
+    ['8. Ata de registro de preços', [['', () => 'Não se aplica.']]],
+    ['9. Formação do cadastro de reserva', [['', () => 'Não se aplica.']]],
+    ['10. Condições para a contratação', [['10.2. Aceite da nota de empenho', () => '3 (três) dias corridos, prorrogável por igual período.'],
+      ['10.4. Vigência e execução', (P, v, tf) => tf('trVigencia') + '\n' + 'Prazo de ' + (ehMaterial(P) ? 'entrega' : 'execução') + ': ' + v.prazo + ' corridos, contados do recebimento da nota de empenho.']]],
+    ['11. Sanções administrativas', [['11.2. b) Multas', () => 'Moratória de 0,5% (cinco décimos por cento) por dia de atraso, até o limite de 30 (trinta) dias; compensatória de 10% (dez por cento) a 20% (vinte por cento) do valor do contrato, iguais às do Termo de Referência.']]],
+    ['12. Disposições gerais', [['12.12. Anexos', (P, v) => 'ANEXO I – Termo de Referência nº ' + v.numTR + ' e seus anexos.\nANEXO II – Termo de Ciência e Concordância.']]]
+  ]
+};
+const NOTA_MODELO = 'Seção com o texto-padrão do modelo da AGU já carregado no Compras.gov.br. Só conferir; não há o que colar.';
+
+function textosComprasXml(doc, P) {
+  const D = COMPRAS_DOC[doc], C = DB.dados.dispCfg || {}, pad = textosPadrao(P), tf = k => textoFinal(P, k, pad);
+  const v = Processo.vars(P), rot = Object.fromEntries(CAMPOS[doc].map(([k, r]) => [k, r]));
+  const nDoc = P[D.num] || P.numeroDispensa || '';
+  const quadro = txt => {
+    const ps = String(txt || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+    return wtab([[ps.length ? ps : ['']]], [9638], false);
+  };
+  const sub = t => t ? wp(t, { b: true, keep: true, antes: 120, depois: 60, jc: 'left' }) : '';
+  let x = wp((C.om || '[OM]').toUpperCase(), { jc: 'center', b: true, sz: 20, antes: 120, depois: 200 }) +
+    wp(D.titulo + (nDoc ? ' ' + nDoc : ''), { jc: 'center', b: true, sz: 40, tnr: true, depois: 80 }) +
+    wp('Textos para os campos do Compras.gov.br', { jc: 'center', i: true, sz: 20, cor: '595959', depois: 240 }) +
+    wtab([['Processo (NUP)', 'Dispensa', 'UASG'], [P.processoNum || '[NUP]', P.numeroDispensa || '[nº]', C.uasg || '[UASG]']], [3213, 3213, 3212], true) +
+    wp('As seções seguem a ordem e os nomes do Compras.gov.br. Copie o texto de dentro de cada quadro e cole no campo correspondente do sistema.',
+      { i: true, sz: 18, cor: '595959', antes: 160, depois: 0 });
+  ESTRUTURA_COMPRAS[doc].forEach(([tit, campos]) => {
+    x += wp(tit, { b: true, sz: 26, tnr: true, keep: true, antes: 240, depois: 120, jc: 'left' });
+    if (!campos) { x += wp(NOTA_MODELO, { i: true, sz: 18, cor: '595959' }); return; }
+    campos.forEach(c => {
+      if (Array.isArray(c)) { x += sub(c[0]) + quadro(c[1](P, v, tf)); return; }
+      const txt = tf(c);
+      if (c === 'trTabela') {
+        const ls = String(txt || '').split('\n').filter(l => l.trim()).map(l => l.split('|').map(t => t.trim()));
+        const nc = Math.max(1, ...ls.map(l => l.length));
+        const larg = nc === 7 ? [600, 3400, 1000, 900, 700, 1500, 1538] : Array(nc).fill(Math.floor(9638 / nc));
+        x += sub('Tabela dos itens') + wtab(ls.length ? ls : [['']], larg, true);
+      } else {
+        const r = String(rot[c] || '');
+        x += sub(r === tit || /^\d+\.\s+\D/.test(r) ? '' : r) + quadro(txt);
+      }
+    });
+  });
+  return x + wp('');
+}
+
 const Processo = {
   /* Campos comuns a todas as peças. */
   vars(P) {
@@ -230,6 +352,20 @@ const Processo = {
     return Modelos.gerar(peca.n + '-' + peca.arq, v, b, itens);
   },
 
+  nomeCompras(doc, P) {
+    const D = COMPRAS_DOC[doc];
+    return D.n + '-' + D.arq + '-textos-Compras' + (P.numeroDispensa ? '-' + P.numeroDispensa.replace(/\W+/g, '-') : '') + '.docx';
+  },
+  async bytesCompras(doc, P) {
+    return Modelos.gerarCorpo(COMPRAS_DOC[doc].modelo, this.vars(P), textosComprasXml(doc, P));
+  },
+  async baixarCompras(doc) {
+    const P = Dispensa.atual;
+    try {
+      baixarArquivo(this.nomeCompras(doc, P), await this.bytesCompras(doc, P), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    } catch (e) { toast('Não foi possível gerar o Word: ' + e.message, true); }
+  },
+
   async baixar(n) {
     const P = Dispensa.atual, peca = PECAS.find(x => x.n === n);
     try {
@@ -237,7 +373,7 @@ const Processo = {
     } catch (e) { toast('Não foi possível gerar a peça: ' + e.message, true); }
   },
 
-  /* Todas as peças em Word, mais o rascunho de ETP/TR/Aviso para colar no Compras.gov.br, num .zip. */
+  /* Todas as peças em Word, mais os textos de ETP, Aviso e TR para colar no Compras.gov.br (um .docx de cada), num .zip. */
   async baixarTudo() {
     const P = Dispensa.atual;
     const pendentes = this.pendencias(P);
@@ -245,7 +381,7 @@ const Processo = {
     try {
       const arqs = {};
       for (const x of PECAS.filter(x => temWord(x, P))) arqs[this.nome(x, P)] = await this.bytes(x, P);
-      arqs['04-12-13-ETP-AVISO-TR-textos-Compras.docx'] = Docx.bytes(Dispensa.rascunhoCorpo());
+      for (const doc of ['etp', 'aviso', 'tr']) arqs[this.nomeCompras(doc, P)] = await this.bytesCompras(doc, P);
       const nome = 'Dispensa' + (P.numeroDispensa ? '_' + P.numeroDispensa.replace(/\W+/g, '_') : '') + '.zip';
       baixarArquivo(nome, Docx.zipBytes(arqs), 'application/zip');
     } catch (e) { toast('Não foi possível gerar as peças: ' + e.message, true); }
@@ -269,10 +405,11 @@ const Processo = {
     return (pend.length ? '<p class="alerta">Faltam: ' + esc(pend.join(', ')) + '.</p>' : '') +
       PECAS.map(x => (temWord(x, P)
         ? '<button type="button" class="peca" data-peca="' + x.n + '"><i>' + x.n + '</i><span>' + esc(x.nome) + '</span><em>.docx</em></button>' : '') +
-        (x.compras ? '<button type="button" class="peca compras" data-doc="' + x.compras + '"><i>' + x.n + '</i><span>' + esc(x.nome) +
-          (temWord(x, P) ? ' · textos' : '') + '</span><em>Compras.gov.br</em></button>' : '')).join('') +
+        (x.compras ? '<button type="button" class="peca compras" data-compras="' + x.compras + '"><i>' + x.n + '</i><span>' + esc(x.nome) +
+          ' · textos do Compras.gov.br</span><em>.docx</em></button>' : '')).join('') +
       '<p class="hint">As peças em Word seguem os modelos da última dispensa (formatação, brasão, cabeçalho e assinaturas). ' +
-      'Os nº 08, 10 e 11 não existem na dispensa eletrônica.' + (ehMaterial(P) ? ' O Aviso e o TR de material ainda não têm modelo em Word: use os textos do Compras.gov.br.' : '') + '</p>';
+      'Os “textos do Compras.gov.br” saem em Word campo a campo, cada texto num quadro, para copiar e colar. ' +
+      'Os nº 08, 10 e 11 não existem na dispensa eletrônica.' + (ehMaterial(P) ? ' O Aviso e o TR de material ainda não têm modelo completo em Word: use os textos do Compras.gov.br.' : '') + '</p>';
   },
 
   salvarModelo(k) {

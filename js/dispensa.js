@@ -547,7 +547,8 @@ const Dispensa = {
     this.renderForm(P, pad);
     $('#dispPecas').innerHTML = Processo.render(P);
     $$('.docAbas [data-doc]').forEach(b => b.setAttribute('aria-selected', b.dataset.doc === this.doc));
-    $('#dispDocs').innerHTML = CAMPOS[this.doc].map(([k, rot]) => {
+    $('#dispDocs').innerHTML = (COMPRAS_DOC[this.doc] ? '<div class="acoes" style="margin-bottom:10px"><button type="button" class="btn ghost" data-compras="' + this.doc +
+      '">Baixar estes textos em Word</button></div>' : '') + CAMPOS[this.doc].map(([k, rot]) => {
       const ed = (P.textos || {})[k];
       const marca = ed && ed.texto ? '<span class="tagIA">' + (ed.origem === 'ia' ? 'IA' : 'editado') + '</span>' : '';
       return '<div class="campoDoc" data-campo="' + k + '"><div class="topo"><b>' + esc(rot) + marca + '</b><span class="acoes">' +
@@ -668,27 +669,6 @@ const Dispensa = {
       () => toast('Não foi possível copiar. Selecione o texto e use Ctrl+C.', true));
   },
 
-  /* ---------- Word ---------- */
-  /* ETP, TR e Aviso num só .docx de conferência, campo a campo. */
-  rascunhoCorpo() {
-    const P = this.atual, C = DB.dados.dispCfg || {}, pad = textosPadrao(P);
-    const { p, tabela } = Docx;
-    let corpo = '';
-    const nDoc = k => P[k] || P.numeroDispensa;
-    [['etp', 'ESTUDO TÉCNICO PRELIMINAR', nDoc('numETP')], ['tr', 'TERMO DE REFERÊNCIA', nDoc('numTR')], ['aviso', 'AVISO DE CONTRATAÇÃO DIRETA', nDoc('numAviso')]].forEach(([doc, tit, nn], i) => {
-      corpo += p(tit + (nn ? ' Nº ' + nn : ''), { alinha: 'centro', b: true, antes: i ? 480 : 0, depois: 0 }) +
-        p((C.om || '').toUpperCase() + (P.processoNum ? ' · Processo ' + P.processoNum : ''), { alinha: 'centro', depois: 240 });
-      CAMPOS[doc].forEach(([k, rot]) => {
-        corpo += p(rot, { b: true, antes: 160 });
-        const txt = textoFinal(P, k, pad);
-        if (k === 'trTabela') {
-          corpo += tabela(txt.split('\n').map(l => l.split(' | ')), [600, 3600, 900, 900, 600, 1400, 1400]);
-        } else corpo += txt.split(/\n+/).map(l => p(l, { recuo: !/^[a-z]\)|^\d/.test(l) })).join('');
-      });
-    });
-    return corpo;
-  },
-
   ligar() {
     $('#btnNovaDisp').onclick = () => this.nova();
     $('#btnFecharDisp').onclick = () => this.fechar();
@@ -762,6 +742,7 @@ const Dispensa = {
         DB.dados.dispensas = this.lista().filter(x => x.id !== d.deldisp);
         this.gravar();
       }
+      else if (d.compras) { Processo.baixarCompras(d.compras); this.doc = d.compras; this.renderDocs(); }
       else if (d.doc) { this.doc = d.doc; this.renderDocs(); if (b.classList.contains('peca')) $('#dispDocs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (d.copiar) this.copiar(d.copiar);
       else if (d.peca) Processo.baixar(d.peca);
