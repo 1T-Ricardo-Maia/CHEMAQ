@@ -144,6 +144,7 @@
   <div class="subtabs" role="tablist" aria-label="Manutenção">
     <button data-sub="plano" aria-selected="true">Plano de manutenção</button>
     <button data-sub="os" aria-selected="false">Ordens de serviço</button>
+    <button data-sub="ds" aria-selected="false">DS (delineamento)</button>
     <button data-sub="equipamentos" aria-selected="false">Equipamentos</button>
     <button data-sub="historico" aria-selected="false">Histórico</button>
   </div>
@@ -183,6 +184,53 @@
         <thead><tr><th>Nº</th><th>Abertura</th><th>Equipamento</th><th>Tipo</th><th>Serviço</th><th>Status</th><th></th></tr></thead>
         <tbody></tbody></table></div>
       <p class="vazio hidden" id="vazioOs">Nenhuma ordem de serviço neste filtro.</p>
+    </div>
+  </div>
+
+  <div data-subpainel="ds" class="hidden">
+    <div class="card">
+      <div class="cab"><h2>Delineamentos de serviço (DS da BNVC) <span class="n" id="nDs">0</span></h2>
+        <div class="acoes">
+          <label class="btn" for="dsArquivo" title="PDF da DS Detalhada (pode ser mais de um), texto .txt ou .json do CHEMAQ">Ler PDF da DS</label>
+          <input type="file" id="dsArquivo" accept=".pdf,.txt,.json,application/pdf,text/plain,application/json" multiple class="hidden">
+          <button class="btn ghost" id="btnDsColar" title="Para PDF escaneado: cole o texto do OCR">Colar texto</button>
+          <button class="btn ghost" id="btnDsNova">Nova DS</button></div></div>
+      <p class="hint">Cada item da DS (serviços de terceiros, material e etapas da oficina) vira uma linha com caixa de marcar. Com o valor de cada item, o CHEMAQ mostra o executado e o saldo remanescente. O total da DS (item 09) inclui as taxas; o executado com taxas é proporcional ao valor dos itens feitos.</p>
+      <div id="dsStatus" class="hint"></div>
+      <div id="dsLote" class="card dest hidden">
+        <h2>Lido do arquivo</h2>
+        <ul class="lista" id="dsLoteLista"></ul>
+        <div class="acoes"><button class="btn" id="btnDsLancar">Lançar</button><button class="btn ghost" id="btnDsDescartar">Descartar</button></div>
+      </div>
+      <p class="hint" id="dsResumoGeral"></p>
+      <div class="filtros">
+        <div class="chips" id="fDsSit">
+          <button class="chip" data-dssit="abertas" aria-pressed="true">Com saldo</button>
+          <button class="chip" data-dssit="concluidas" aria-pressed="false">Concluídas</button>
+          <button class="chip" data-dssit="" aria-pressed="false">Todas</button>
+        </div>
+      </div>
+      <div class="tabela-wrap"><table class="tabela" id="tabDs">
+        <thead><tr><th>DS · OS</th><th>Equipamento · serviço</th><th>Andamento</th><th class="num">Valor (R$)</th><th class="num">Executado</th><th class="num">Saldo</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+      <p class="vazio hidden" id="vazioDs"></p>
+    </div>
+
+    <div class="card dest hidden" id="dsDetalhe">
+      <div class="cab"><h2 id="dsTit">DS</h2>
+        <div class="acoes">
+          <button class="btn ghost" id="btnDsNovoItem">Novo item</button>
+          <button class="btn ghost" id="btnDsEditar">Editar cabeçalho</button>
+          <button class="btn ghost" id="btnDsCsv">Exportar planilha</button>
+          <button class="btn ghost perigo" id="btnDsExcluir">Excluir</button>
+          <button class="btn ghost" id="btnDsFechar">Fechar</button></div></div>
+      <div id="dsCab"></div>
+      <div class="row">
+        <div><label for="dsEquip">Equipamento</label><select id="dsEquip"></select></div>
+        <div><label for="dsOs">OS do CHEMAQ ligada</label><select id="dsOs"></select></div>
+      </div>
+      <div class="kpis" id="dsKpis"></div>
+      <div id="dsListas"></div>
     </div>
   </div>
 
@@ -1022,6 +1070,66 @@
   </form>
 </dialog>
 
+<dialog id="dlgDsItem" aria-labelledby="dlgDsItemTit">
+  <form method="dialog">
+    <h3 id="dlgDsItemTit">Item da DS</h3>
+    <div class="row">
+      <div class="estreito"><label>Lista</label><select name="sec"><option value="PST">Serviço (PST)</option><option value="PM">Material (PM)</option><option value="ET">Etapa (HH)</option></select></div>
+      <div class="estreito"><label>Nº</label><input type="text" name="n" placeholder="0001"></div>
+      <div class="estreito"><label>Código (PM)</label><input type="text" name="codigo"></div>
+    </div>
+    <div><label>Descrição *</label><textarea name="desc" rows="3" required></textarea></div>
+    <div class="row">
+      <div class="estreito"><label>Preço unit. (R$)</label><input type="text" name="preco" inputmode="decimal"></div>
+      <div class="estreito"><label>Quantidade</label><input type="text" name="qtd" inputmode="decimal"></div>
+      <div class="estreito"><label>Un</label><input type="text" name="un"></div>
+      <div class="estreito"><label>HH (etapa)</label><input type="number" name="hh" min="0" step="any"></div>
+    </div>
+    <div><label>Fornecedor</label><input type="text" name="fornecedor"></div>
+    <fieldset>
+      <legend>Execução</legend>
+      <div class="row">
+        <div class="check"><label><input type="checkbox" name="feito"> Feito</label></div>
+        <div><label>Data</label><input type="date" name="data"></div>
+        <div><label>Quantidade já feita (parcial)</label><input type="text" name="qtdFeita" inputmode="decimal" placeholder="ex.: 1 de 2"></div>
+      </div>
+      <div><label>Observação</label><input type="text" name="obs" placeholder="aditamento, pendência, quem acompanhou…"></div>
+    </fieldset>
+    <div class="rodape"><button type="button" class="btn ghost perigo" id="btnDsItemExcluir">Excluir item</button><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgDsCab" aria-labelledby="dlgDsCabTit">
+  <form method="dialog">
+    <h3 id="dlgDsCabTit">DS</h3>
+    <div class="row">
+      <div><label>DS Detalhada nº</label><input type="text" name="ds"></div>
+      <div class="estreito"><label>Aditamento</label><input type="text" name="adit"></div>
+      <div><label>OS da BNVC (seq/ano)</label><input type="text" name="os" placeholder="2007/2026"></div>
+    </div>
+    <div class="row">
+      <div class="estreito"><label>Tipo</label><input type="text" name="tipo" placeholder="PMG, PSE…"></div>
+      <div><label>Emissão</label><input type="date" name="emissao"></div>
+      <div><label>Equipamento (como na DS)</label><input type="text" name="equipamento"></div>
+    </div>
+    <div><label>Descrição do serviço</label><textarea name="descricao" rows="3"></textarea></div>
+    <div class="row">
+      <div><label>Total da DS, item 09 (R$)</label><input type="text" name="total" inputmode="decimal" placeholder="vazio = soma dos itens"></div>
+      <div><label>MOD, item 01 (R$)</label><input type="text" name="mod" inputmode="decimal"></div>
+    </div>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="salvar">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgDsColar" class="largo" aria-labelledby="dlgDsColarTit">
+  <form method="dialog">
+    <h3 id="dlgDsColarTit">Colar o texto da DS</h3>
+    <p class="hint">Para a DS que veio escaneada: passe o PDF num leitor de OCR (o Preview do Mac, o Google Drive ou o celular copiam o texto) e cole aqui, com as linhas como estão no papel. O CHEMAQ confere a soma dos itens com o “Total” impresso.</p>
+    <div><textarea id="dsTexto" rows="14" placeholder="Sequencial/Ano da OS : 2007/2026 …"></textarea></div>
+    <div class="rodape"><button class="btn ghost" value="cancelar" formnovalidate>Cancelar</button><button class="btn" value="ler">Ler</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgOs" aria-labelledby="dlgOsTit">
   <form method="dialog">
     <h3 id="dlgOsTit">Ordem de serviço</h3>
@@ -1317,6 +1425,7 @@
 <script src="js/nuvem.js"></script>
 <script src="js/manutencao.js"></script>
 <script src="js/ocorrencias.js"></script>
+<script src="js/delineamento.js"></script>
 <script src="js/sondagem.js"></script>
 <script src="js/distancias.js"></script>
 <script src="js/combustivel.js"></script>

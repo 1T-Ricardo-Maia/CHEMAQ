@@ -25,6 +25,8 @@ const Gancho = {
       case 'mapa': fecha(); Mapa.focar(id); return;
       case 'os': fecha(); if (DB.dados.os.some(o => o.id === id)) Manut.abrirOs(id); else toast('Esta OS foi excluída.', true); return;
       case 'oco': fecha(); if (Ocor.get(id)) Ocor.abrir(id); else toast('Esta ocorrência foi excluída.', true); return;
+      case 'dsd': fecha(); irPara('manutencao', 'ds');
+        if (Delin.get(id)) Delin.abrir(id); else toast('Esta DS foi excluída.', true); return;
       case 'rot': fecha(); if (DB.rotina(id)) Manut.abrirRotina(id); return;
       case 'disp': fecha();
         if (!Dispensa.lista().some(P => P.id === id)) { toast('Esta dispensa foi excluída.', true); return; }
@@ -70,7 +72,9 @@ const dispNome = P => 'Dispensa ' + (P.numeroDispensa || '') + (P.processoNum ? 
 function ligadosOs(o) {
   const oco = o.ocorrenciaId && Ocor.get(o.ocorrenciaId);
   const ds = Rel.dispensasDaOs(o.id);
-  const g = [].concat(oco ? [ganchoOco(oco)] : [], ds.map(P => gancho('disp', P.id, esc('Dispensa ' + (P.processoNum || P.numeroDispensa || '')).trim(), dispNome(P))));
+  const dels = typeof Delin !== 'undefined' ? Delin.daOs(o.id) : [];
+  const g = [].concat(oco ? [ganchoOco(oco)] : [], ds.map(P => gancho('disp', P.id, esc('Dispensa ' + (P.processoNum || P.numeroDispensa || '')).trim(), dispNome(P))),
+    dels.map(d => gancho('dsd', d.id, 'DS ' + esc(d.ds || 's/nº') + ' · saldo R$ ' + moeda(dsResumo(d).saldoTaxas), 'Abrir o checklist da DS')));
   return g.length ? '<div class="sub">Ligado a: ' + g.join(' · ') + '</div>' : '';
 }
 function ligadosDisp(P) {
