@@ -131,5 +131,20 @@ const Modelos = (() => {
     return typeof CompressionStream === 'function' ? zipar(arqs) : Docx.zipBytes(arqs);
   }
 
-  return { gerar, abrir, unzip, preencherXml };
+  /* Usa o modelo só pela casca (estilos, brasão, cabeçalho e rodapé): o corpo do documento é trocado por corpoXml. */
+  async function gerarCorpo(nome, vars, corpoXml) {
+    const arqs = Object.assign({}, await abrir(nome));
+    const dec = new TextDecoder();
+    Object.keys(arqs).filter(k => /^word\/(document|header\d*|footer\d*)\.xml$/.test(k)).forEach(k => {
+      let xml = dec.decode(arqs[k]);
+      if (k === 'word/document.xml') {
+        const a = xml.indexOf('<w:body>') + 8, b = xml.lastIndexOf('<w:sectPr');
+        xml = preencherXml(xml.slice(0, a) + '\u0001' + xml.slice(b), vars, {}, []).replace('\u0001', corpoXml);
+      } else xml = preencherXml(xml, vars, {}, []);
+      arqs[k] = xml;
+    });
+    return typeof CompressionStream === 'function' ? zipar(arqs) : Docx.zipBytes(arqs);
+  }
+
+  return { gerar, gerarCorpo, abrir, unzip, preencherXml };
 })();
